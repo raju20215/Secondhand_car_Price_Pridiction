@@ -20,8 +20,7 @@ except FileNotFoundError:
 # --- Data for Dropdowns ---
 # This dictionary maps brands to their models for the chained dropdown.
 # In a real-world app, you might generate this from your dataset automatically.
-bm=df.groupby("Brand")["Model_Only"].apply(list).reset_index()
-brand_to_model_map = dict(zip(bm["Brand"], bm["Model_Only"]))
+brand_to_model_map = df.groupby("Brand")["Model_Only"].unique().apply(list).to_dict()
 fuel_types = ['Diesel', 'Petrol', 'Electric', 'CNG', 'Hybrid']
 transmission_types = ['Manual', 'Auto']
 ownership_options = [1, 2, 3, 4,5,6,7,8,9,10]

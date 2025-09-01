@@ -66,5 +66,5 @@ if st.button('**Predict Price**', use_container_width=True):
     # Make prediction
     prediction = model.predict(input_data)
     predicted_price = prediction[0]
-    
+    st.dataframe(input_data)
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")

@@ -28,103 +28,152 @@ def load_and_clean_data(file_path):
 df = load_and_clean_data('src/cars24_cleaned.csv')
 
 # --- 3. Dashboard Title ---
-st.title("🚗 Exploratory Data Analysis of Used Car Data")
-st.markdown("Use the filters on the left to explore the dataset and interact with the charts.")
+st.title("🔎 Advanced Exploratory Data Analysis")
+st.markdown("Analyze single variables (Univariate) and relationships between two variables (Bivariate).")
 
-# --- 4. Sidebar for Filters ---
-st.sidebar.header("Filter Controls")
-
-# Create a multi-select widget for car brands.
+st.sidebar.header("Data Filters")
+# Sidebar filter for brand
 selected_brands = st.sidebar.multiselect(
     'Filter by Car Brand',
     options=sorted(df['Brand'].unique()),
-    default=sorted(df['Brand'].unique()) # All brands are selected by default
+    default=sorted(df['Brand'].unique())[:5] # Default to first 5 brands for performance
+)
+filtered_df = df[df['Brand'].isin(selected_brands)]
+
+
+# --- 4. Univariate Analysis Section ---
+st.header("🔬 Univariate Analysis")
+st.markdown("Explore the distribution and composition of individual features.")
+
+# Create a selectbox for the user to choose a feature
+feature_to_analyze = st.selectbox(
+    "Select a Feature to Analyze",
+    options=filtered_df.columns,
+    index=list(filtered_df.columns).index('Price(in Lakhs)') # Default to 'Price'
 )
 
-# Create a multi-select widget for fuel types.
-selected_fuel = st.sidebar.multiselect(
-    'Filter by Fuel Type',
-    options=df['Fuel Type'].unique(),
-    default=df['Fuel Type'].unique()
-)
+# Check if the selected feature is numeric or categorical
+if pd.api.types.is_numeric_dtype(filtered_df[feature_to_analyze]):
+    # --- Analysis for NUMERIC feature ---
+    st.subheader(f"Analysis of '{feature_to_analyze}' (Numeric)")
+    
+    # Create two columns for layout
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        # Histogram
+        fig_hist = px.histogram(
+            filtered_df,
+            x=feature_to_analyze,
+            title=f"Distribution of {feature_to_analyze}",
+            marginal="box" # Adds a box plot on top
+        )
+        st.plotly_chart(fig_hist, use_container_width=True)
 
-# Create a multi-select widget for transmission types.
-selected_transmission = st.sidebar.multiselect(
-    'Filter by Transmission Type',
-    options=df['Transmission Type'].unique(),
-    default=df['Transmission Type'].unique()
-)
+    with col2:
+        # Summary statistics
+        st.subheader("Summary Statistics")
+        st.write(filtered_df[feature_to_analyze].describe())
 
-# Apply the filters to the DataFrame.
-filtered_df = df[
-    (df['Brand'].isin(selected_brands)) &
-    (df['Fuel Type'].isin(selected_fuel)) &
-    (df['Transmission Type'].isin(selected_transmission))
-]
+else:
+    # --- Analysis for CATEGORICAL feature ---
+    st.subheader(f"Analysis of '{feature_to_analyze}' (Categorical)")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        # Bar chart
+        value_counts = filtered_df[feature_to_analyze].value_counts().reset_index()
+        value_counts.columns = [feature_to_analyze, 'count']
+        fig_bar = px.bar(
+            value_counts,
+            x=feature_to_analyze,
+            y='count',
+            title=f"Count of each category in {feature_to_analyze}"
+        )
+        st.plotly_chart(fig_bar, use_container_width=True)
+        
+    with col2:
+        # Pie chart
+        fig_pie = px.pie(
+            value_counts,
+            names=feature_to_analyze,
+            values='count',
+            title=f"Proportion of each category in {feature_to_analyze}"
+        )
+        st.plotly_chart(fig_pie, use_container_width=True)
 
-# --- 5. Main Page Content ---
-
-# Display a summary of the filtered data.
-st.header("Filtered Data Overview")
-st.write(f"Displaying **{len(filtered_df)}** records out of **{len(df)}** total records.")
-
-# Add a checkbox to show or hide the raw data table.
-if st.checkbox("Show Filtered Data Table"):
-    st.dataframe(filtered_df.head(10))
-
-# Display key summary statistics for numerical columns.
-st.header("Summary Statistics")
-st.write(filtered_df[['Price(in Lakhs)', 'KM Driven', 'Car Age', 'Ownership']].describe())
 
 st.markdown("---")
 
-# --- 6. Visualizations ---
-st.header("📊 Data Visualizations")
 
-# Create a two-column layout for better organization.
+# --- 5. Bivariate Analysis Section ---
+st.header("🔄 Bivariate Analysis")
+st.markdown("Explore the relationship between two different features.")
+
+# Create two columns for variable selection
 col1, col2 = st.columns(2)
-
 with col1:
-    # Plot 1: Price Distribution
-    st.subheader("Distribution of Car Prices")
-    fig, ax = plt.subplots()
-    sns.histplot(filtered_df['Price(in Lakhs)'], kde=True, ax=ax, bins=30, color='skyblue')
-    ax.set_title("Price Distribution (in Lakhs)")
-    st.pyplot(fig)
-
-    # Plot 2: Cars by Brand
-    st.subheader("Top 10 Car Brands by Count")
-    top_10_brands = filtered_df['Brand'].value_counts().nlargest(10)
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.barplot(x=top_10_brands.index, y=top_10_brands.values, ax=ax, palette="viridis")
-    plt.xticks(rotation=45, ha='right')
-    st.pyplot(fig)
-
+    x_var = st.selectbox(
+        "Select the X-axis variable",
+        options=filtered_df.columns,
+        index=list(filtered_df.columns).index('Car Age')
+    )
 with col2:
-    # Plot 3: Price vs. Car Age
-    st.subheader("Price vs. Car Age")
-    fig, ax = plt.subplots()
-    sns.scatterplot(x='Car Age', y='Price(in Lakhs)', data=filtered_df, ax=ax, alpha=0.5, color='coral')
-    ax.set_title("Price Tends to Decrease with Age")
-    st.pyplot(fig)
-    
-    # Plot 4: Boxplot of Price by Fuel Type
-    st.subheader("Price Distribution by Fuel Type")
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.boxplot(x='Fuel Type', y='Price(in Lakhs)', data=filtered_df, ax=ax, palette="plasma")
-    ax.set_title("Price Variation Across Fuel Types")
-    st.pyplot(fig)
+    y_var = st.selectbox(
+        "Select the Y-axis variable",
+        options=filtered_df.columns,
+        index=list(filtered_df.columns).index('Price(in Lakhs)')
+    )
 
-# --- 7. Correlation Heatmap ---
-st.header("Correlation Heatmap")
-st.write("This heatmap shows the correlation between numerical features. A value close to 1.0 indicates a strong positive relationship, while a value close to -1.0 indicates a strong negative relationship.")
+# Determine the type of plot based on the selected variable types
+is_x_numeric = pd.api.types.is_numeric_dtype(filtered_df[x_var])
+is_y_numeric = pd.api.types.is_numeric_dtype(filtered_df[y_var])
 
-# Select only numeric columns for the correlation calculation.
-numeric_cols = filtered_df.select_dtypes(include=['number'])
-corr = numeric_cols.corr()
+st.subheader(f"Relationship between '{x_var}' and '{y_var}'")
 
-# Create the heatmap plot.
-fig, ax = plt.subplots(figsize=(10, 7))
-sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f", linewidths=.5, ax=ax)
-ax.set_title("Feature Correlation Heatmap")
-st.pyplot(fig)
+# --- Generate the appropriate plot ---
+if is_x_numeric and is_y_numeric:
+    # Numeric vs. Numeric -> Scatter Plot
+    st.write("Displaying **Scatter Plot** for two numeric variables.")
+    fig = px.scatter(
+        filtered_df,
+        x=x_var,
+        y=y_var,
+        title=f"{y_var} vs. {x_var}",
+        trendline="ols" # Adds a regression line
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+elif not is_x_numeric and is_y_numeric:
+    # Categorical (X) vs. Numeric (Y) -> Box Plot
+    st.write("Displaying **Box Plot** for a categorical and a numeric variable.")
+    fig = px.box(
+        filtered_df,
+        x=x_var,
+        y=y_var,
+        title=f"{y_var} distribution across {x_var}"
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+elif is_x_numeric and not is_y_numeric:
+    # Numeric (X) vs. Categorical (Y) -> Box Plot (swapped)
+    st.write("Displaying **Box Plot** for a numeric and a categorical variable.")
+    fig = px.box(
+        filtered_df,
+        x=y_var,
+        y=x_var,
+        title=f"{x_var} distribution across {y_var}"
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+else:
+    # Categorical vs. Categorical -> Heatmap
+    st.write("Displaying **Heatmap** for two categorical variables.")
+    crosstab = pd.crosstab(filtered_df[x_var], filtered_df[y_var])
+    fig = px.imshow(
+        crosstab,
+        text_auto=True,
+        title=f"Heatmap of {x_var} vs. {y_var}"
+    )
+    st.plotly_chart(fig, use_container_width=True)

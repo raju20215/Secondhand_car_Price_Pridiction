@@ -5,7 +5,7 @@ import pandas as pd
 
 # Load the model from the file
 try:
-    with open('car_price_predictor.pkl', 'rb') as file:
+    with open('src/car_price_predictor.pkl', 'rb') as file:
         model = pickle.load(file)
 except FileNotFoundError:
     st.error("Error: Model file 'car_price_predictor.pkl' not found. Please run the updated training script first.")

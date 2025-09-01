@@ -10,7 +10,7 @@ import numpy as np
 # --- Load the Saved Model ---
 # Use a try-except block to handle potential file not found errors
 try:
-    with open('car_price_predictor.pkl', 'rb') as file:
+    with open('src/car_price_predictor.pkl', 'rb') as file:
         model = pickle.load(file)
 except FileNotFoundError:
     st.error("Model file not found. Please run the training script first to create 'car_price_predictor.pkl'.")

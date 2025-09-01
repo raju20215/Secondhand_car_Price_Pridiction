@@ -1,40 +1,75 @@
 import altair as alt
-import numpy as np
-import pandas as pd
+# --------------------
+# File: app.py
+# --------------------
 import streamlit as st
+import pickle
+import pandas as pd
+import numpy as np
 
-"""
-# Welcome to Streamlit!
+# --- Load the Saved Model ---
+# Use a try-except block to handle potential file not found errors
+try:
+    with open('car_price_predictor.pkl', 'rb') as file:
+        model = pickle.load(file)
+except FileNotFoundError:
+    st.error("Model file not found. Please run the training script first to create 'car_price_predictor.pkl'.")
+    st.stop()
 
-Edit `/streamlit_app.py` to customize this app to your heart's desire :heart:.
-If you have any questions, checkout our [documentation](https://docs.streamlit.io) and [community
-forums](https://discuss.streamlit.io).
 
-In the meantime, below is an example of what you can do with just a few lines of code:
-"""
+# --- App Title and Description ---
+st.set_page_config(page_title="Car Price Predictor", page_icon="🚗")
+st.title('🚗 Car Price Prediction App')
+st.markdown("Enter the details of the car to get an estimated price.")
 
-num_points = st.slider("Number of points in spiral", 1, 10000, 1100)
-num_turns = st.slider("Number of turns in spiral", 1, 300, 31)
 
-indices = np.linspace(0, 1, num_points)
-theta = 2 * np.pi * num_turns * indices
-radius = indices
+# --- Create Input Fields for User ---
+# We need to provide the options that the model was trained on.
+# These can be hardcoded based on the dataset's unique values.
+brands = ['Maruti', 'Hyundai', 'Mahindra', 'Volkswagen', 'Tata', 'Honda', 'KIA', 'Toyota', 'Ford', 'Renault', 'Skoda', 'Jeep', 'Mercedes-Benz', 'Audi', 'MG', 'BMW']
+fuel_types = ['Diesel', 'Petrol', 'CNG']
+transmission_types = ['Manual', 'Auto']
+ownership_options = [1, 2, 3, 4] # Assuming up to 4th owner is common
 
-x = radius * np.cos(theta)
-y = radius * np.sin(theta)
+# Use columns for a cleaner layout
+col1, col2 = st.columns(2)
 
-df = pd.DataFrame({
-    "x": x,
-    "y": y,
-    "idx": indices,
-    "rand": np.random.randn(num_points),
-})
+with col1:
+    brand = st.selectbox('**Select Brand**', sorted(brands))
+    transmission = st.selectbox('**Transmission Type**', transmission_types)
+    fuel = st.selectbox('**Fuel Type**', fuel_types)
+    ownership = st.selectbox('**Ownership** (e.g., 1 for 1st owner)', ownership_options)
 
-st.altair_chart(alt.Chart(df, height=700, width=700)
-    .mark_point(filled=True)
-    .encode(
-        x=alt.X("x", axis=None),
-        y=alt.Y("y", axis=None),
-        color=alt.Color("idx", legend=None, scale=alt.Scale()),
-        size=alt.Size("rand", legend=None, scale=alt.Scale(range=[1, 150])),
-    ))
+with col2:
+    year = st.number_input('**Manufacturing Year**', min_value=2000, max_value=2024, value=2018, step=1)
+    km_driven = st.number_input('**Kilometers Driven**', min_value=0, max_value=500000, value=50000, step=1000)
+
+
+# --- Prediction Logic ---
+if st.button('**Predict Price**', use_container_width=True):
+    # Calculate car age from the year input
+    current_year = 2025
+    car_age = current_year - year
+
+    # Create a DataFrame from the inputs in the exact order the model expects
+    input_data = pd.DataFrame({
+        'KM Driven': [km_driven],
+        'Fuel Type': [fuel],
+        'Transmission Type': [transmission],
+        'Ownership': [ownership],
+        'Brand': [brand],
+        'Car Age': [car_age]
+    })
+    
+    st.write("---")
+    st.write("**Input Features:**")
+    st.dataframe(input_data)
+
+    # Make the prediction
+    try:
+        prediction = model.predict(input_data)
+        predicted_price = prediction[0]
+
+        st.success(f"**Predicted Car Price: ₹ {predicted_price:.2f} Lakhs**")
+    except Exception as e:
+        st.error(f"An error occurred during prediction: {e}")

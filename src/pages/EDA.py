@@ -28,7 +28,7 @@ def load_and_clean_data(file_path):
 df = load_and_clean_data('src/cars24_cleaned.csv')
 
 # --- 3. Dashboard Title ---
-st.title("🔎 Advanced Exploratory Data Analysis (Matplotlib/Seaborn)")
+st.title("🔎 Exploratory Data Analysis ")
 st.markdown("Analyze single variables (Univariate) and relationships between two variables (Bivariate).")
 
 st.sidebar.header("Data Filters")

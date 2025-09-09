@@ -102,13 +102,14 @@ st.markdown("""
 
     /* st.info box styling for SHAP explanation */
     div[data-testid="stInfo"] {
-        background-color: #e6f7ff; /* Light blue background */
-        border-left: 5px solid #1890ff; /* Blue accent */
-        padding: 1rem;
-        border-radius: 8px;
+        background-color: #e0f2fe; /* A slightly darker light blue */
+        border-left: 6px solid #0ea5e9; /* Sky blue */
+        padding: 1.25rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
-    div[data-testid="stInfo"] * {
-        color: #0d3b66 !important; /* Dark blue text */
+    div[data-testid="stInfo"] div { /* Target the inner div to ensure text is colored */
+        color: #0c4a6e !important; /* A darker, more saturated blue for text */
     }
 </style>
 """, unsafe_allow_html=True)

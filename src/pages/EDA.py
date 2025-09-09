@@ -28,7 +28,7 @@ def load_cleaned_data(file_path):
     return df
 
 # **FIX:** Load your pre-cleaned CSV file
-df = load_cleaned_data('cars24_cleaned.csv') 
+df = load_cleaned_data('src/cars24_cleaned.csv') 
 
 # --- 3. Dashboard Title ---
 st.title("🔎 Exploratory Data Analysis Dashboard")

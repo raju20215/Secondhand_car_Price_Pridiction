@@ -121,9 +121,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Sidebar Title ---
-st.sidebar.title("Navigation")
-
 # --- Load Data ---
 @st.cache_data
 def load_data(data_path):
@@ -182,7 +179,12 @@ st.markdown('</div>', unsafe_allow_html=True)
 # --- New Section: Project Workflow ---
 st.markdown('<div class="content-card">', unsafe_allow_html=True)
 st.subheader("⚙️ Project Workflow")
-st.image("src/Data Collection,Data Exploration (EDA),Model Selection & Training,Model Evaluation,Model Deployment - visual selection (1).png", caption="A visual representation of the project workflow from data collection to deployment.", use_container_width=True)
+
+# Use columns to control the image size and center it
+col1, col2, col3 = st.columns([1, 4, 1]) 
+with col2:
+    st.image("src/Data Collection,Data Exploration (EDA),Model Selection & Training,Model Evaluation,Model Deployment - visual selection (1).png", caption="A visual representation of the project workflow.", use_container_width=True)
+
 st.write("The project followed a structured machine learning workflow to ensure robust and reliable results:")
 st.markdown("""
 1.  **Data Collection & Cleaning:** Sourced raw data and performed extensive cleaning to handle missing values, duplicates, and inconsistencies.

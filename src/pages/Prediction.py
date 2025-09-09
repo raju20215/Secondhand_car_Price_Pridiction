@@ -16,29 +16,56 @@ st.markdown("""
     color: #2c3e50 !important;
 }
 
-/* Titles and labels */
+/* Titles and text */
 h1, h2, h3, h4, h5, h6, p, label, div, span {
     color: #2c3e50 !important;
 }
 
-/* Dropdowns & Inputs */
-.stSelectbox, .stNumberInput, .stTextInput, .stRadio, .stMultiSelect {
-    color: #2c3e50 !important;  /* Text inside */
+/* Dropdowns & Selects */
+.stSelectbox div, .stMultiSelect div {
+    color: #2c3e50 !important;
+    background-color: #ffffff !important;
 }
-.stSelectbox div, .stNumberInput div, .stTextInput input {
-    color: #2c3e50 !important;  /* Ensure options/input text are visible */
-    background-color: #ffffff !important; /* White background */
+.stSelectbox label, .stMultiSelect label {
+    color: #2c3e50 !important;
 }
 
-/* Predict Button (Green) */
-button[kind="primary"] {
-    background: linear-gradient(90deg, #28a745, #218838) !important; /* Green */
+/* Number Inputs */
+input[type=number] {
+    color: #2c3e50 !important;
+    background-color: #ffffff !important;
+    font-weight: 500 !important;
+}
+.stNumberInput label, .stNumberInput div {
+    color: #2c3e50 !important;
+}
+
+/* Text Inputs */
+.stTextInput input {
+    color: #2c3e50 !important;
+    background-color: #ffffff !important;
+    font-weight: 500 !important;
+}
+.stTextInput label {
+    color: #2c3e50 !important;
+}
+
+/* Radio Buttons */
+.stRadio label {
+    color: #2c3e50 !important;
+}
+
+/* Predict Button (Green Theme) */
+div.stButton > button {
+    background: linear-gradient(90deg, #28a745, #218838) !important;
     border-radius: 8px !important;
     color: white !important;
     font-weight: bold !important;
     border: none !important;
+    height: 3em !important;
+    width: 100% !important;
 }
-button[kind="primary"]:hover {
+div.stButton > button:hover {
     background: linear-gradient(90deg, #218838, #1e7e34) !important;
 }
 

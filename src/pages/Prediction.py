@@ -66,7 +66,7 @@ st.markdown("""
 
     /* Predict Button Styling */
     .stButton > button {
-        background: linear-gradient(90deg, #007bff, #6f42c1) !important; /* Blue to Purple gradient */
+        background: linear-gradient(90deg, #28a745, #218838) !important; /* Green gradient */
         border-radius: 8px !important;
         color: white !important;
         font-weight: bold !important;
@@ -100,19 +100,17 @@ st.markdown("""
         font-weight: 700;
     }
 
-     /* st.info box styling for SHAP explanation */
+  /* st.info box styling for SHAP explanation */
     div[data-testid="stInfo"] {
-        background-color: #d1ecf1; /* A more visible light blue */
-        border-left: 6px solid #0ea5e9; /* Sky blue */
-        padding: 1.25rem;
-        border-radius: 10px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        background-color: #e9f5f8 !important; /* A slightly different light blue for better visibility */
+        border-left: 6px solid #17a2b8 !important; /* A teal color to match the theme */
+        padding: 1.25rem !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
     }
-    div[data-testid="stInfo"] div { /* Target the inner div to ensure text is colored */
-        color: #0c5460 !important; /* Darker blue-green text for contrast */
-    }
-    div[data-testid="stInfo"] div { /* Target the inner div to ensure text is colored */
-        color: #333333 !important; /* New dark grey for better readability */
+    /* Target all text elements within the info box for consistent color */
+    div[data-testid="stInfo"] * {
+        color: #0d3b66 !important; /* Dark Slate Blue for high contrast */
     }
 </style>
 """, unsafe_allow_html=True)

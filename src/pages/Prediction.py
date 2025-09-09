@@ -180,7 +180,58 @@ with st.form("prediction_form"):
     submitted = st.form_submit_button('Predict Price')
 st.markdown('</div>', unsafe_allow_html=True)
 
+ # ✅ Color logic for Predicted Price (green before click → red after click)
+    price_color = "red" if submitted else "green"
 
+    # ✅ Fade-in animation (CSS keyframes)
+    st.markdown(
+        f"""
+        <style>
+        @keyframes fadeIn {{
+            0% {{ opacity: 0; transform: scale(0.95); }}
+            100% {{ opacity: 1; transform: scale(1); }}
+        }}
+        .price-box {{
+            animation: fadeIn 0.8s ease-in-out;
+        }}
+        </style>
+
+        <div class="price-box"
+             style="background: linear-gradient(135deg, #0d3b66, #17a2b8);
+                    padding:25px; border-radius:12px; 
+                    text-align:center; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
+            <label style="font-size:1.2rem; color:white; text-shadow:1px 1px 2px rgba(0,0,0,0.3);">
+                Predicted Car Price
+            </label>
+            <p style="font-size:2.5rem; font-weight:700; color:{price_color}; 
+                      text-shadow:1px 1px 2px rgba(0,0,0,0.3); margin:0;">
+                ₹ {predicted_price:.2f} Lakhs
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.header("🔍 How the Model Made This Prediction")
+
+    # ✅ Improved SHAP explanation box (better bg & text contrast)
+    st.markdown(
+        """
+        <div style="background-color:#fff8e1;  /* light yellow bg */
+                    border-left:6px solid #ff9800; /* orange accent */
+                    padding:1.25rem; border-radius:10px; 
+                    box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+            <p style="color:#333; font-weight:600; font-size:1rem;">
+                📌 The SHAP plot below shows which features pushed the prediction 
+                <span style="color:red; font-weight:bold;">higher (in red)</span> 
+                or <span style="color:blue; font-weight:bold;">lower (in blue)</span> 
+                from the base value.  
+                The size of the bar indicates the magnitude of the feature's impact.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 # --- Prediction & SHAP Explanation ---
 if submitted:
     car_age = 2025 - year

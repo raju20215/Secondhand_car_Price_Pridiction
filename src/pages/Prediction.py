@@ -80,10 +80,8 @@ if st.button('**Predict Price**', use_container_width=True):
     })
     
     # --- Make Prediction ---
-    # The pipeline handles both preprocessing and prediction
-    log_prediction = pipeline.predict(input_data)
     # Convert prediction back from log scale to the original price scale
-    predicted_price = np.expm1(log_prediction)[0]
+    predicted_price = pipeline.predict(input_data)[0]
     
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
     st.markdown("---")

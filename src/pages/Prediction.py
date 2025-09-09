@@ -4,6 +4,58 @@ import pandas as pd
 import numpy as np
 import shap
 
+# --- Page Config ---
+st.set_page_config(page_title="Car Price Predictor", page_icon="🚀", layout="wide")
+
+# --- Custom CSS for UI ---
+st.markdown("""
+    <style>
+        /* Background */
+        .stApp {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Titles */
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+
+        /* Form styling */
+        .stForm {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0px 3px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Metrics styling */
+        div[data-testid="stMetric"] {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Button */
+        button[kind="primary"] {
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            border-radius: 8px !important;
+            color: white !important;
+            font-weight: bold !important;
+        }
+
+        /* Sidebar */
+        section[data-testid="stSidebar"] {
+            background-color: #2c3e50 !important;
+        }
+        section[data-testid="stSidebar"] .css-1v0mbdj, .css-qbe2hs {
+            color: white !important;
+        }
+    </style>
+""", unsafe_allow_html=True)
+
 # --- 1. Caching and Resource Loading ---
 @st.cache_resource
 def load_model_and_explainer(model_path):
@@ -29,31 +81,28 @@ def load_data(data_path):
     except FileNotFoundError:
         return None
 
-# Load all resources
+# Load resources
 pipeline, preprocessor, explainer = load_model_and_explainer('src/car_price_predictor.pkl')
 df = load_data(r'src/cars24_cleaned.csv')
 
 # --- 2. App UI ---
-st.set_page_config(page_title="Car Price Predictor", page_icon="🚀", layout="wide")
 st.title('🚀 Car Price Prediction')
-st.markdown("Enter the car's details below to get a price estimate.")
+st.markdown("<h4 style='color: gray;'>Enter the car's details below to get a price estimate.</h4>", unsafe_allow_html=True)
 
 if pipeline is None or df is None:
-    st.error("Error: A required file was not found. Please ensure 'src/car_price_predictor.pkl' and 'src/cars24_cleaned.csv' exist.")
+    st.error("⚠️ Error: A required file was not found. Please ensure 'src/car_price_predictor.pkl' and 'src/cars24_cleaned.csv' exist.")
     st.stop()
 
 # --- 3. Input Form ---
-# Using st.form groups widgets and a button together.
 with st.form("prediction_form"):
-    st.header("Enter Car Details")
+    st.header("📝 Enter Car Details")
     
-    # --- Data for Dropdowns ---
+    # Dropdown data
     brand_to_model_map = df.groupby("Brand")["Model_Only"].unique().apply(list).to_dict()
     fuel_types = ['Diesel', 'Petrol', 'Electric', 'CNG', 'Hybrid']
     transmission_types = ['Manual', 'Auto']
     ownership_options = list(range(1, 11))
 
-    # --- Input Widgets ---
     col1, col2 = st.columns(2)
     with col1:
         selected_brand = st.selectbox('**Brand**', list(brand_to_model_map.keys()))
@@ -67,10 +116,9 @@ with st.form("prediction_form"):
         km_driven = st.number_input('**Kilometers Driven**', 0, 500000, 50000, 1000)
         ownership = st.selectbox('**Ownership**', ownership_options)
 
-    # The submit button for the form
-    submitted = st.form_submit_button('Predict Price')
+    submitted = st.form_submit_button('Predict Price 🚀')
 
-# --- 4. Prediction Logic & Interpretation ---
+# --- 4. Prediction & SHAP ---
 if submitted:
     car_age = 2025 - year
     
@@ -84,26 +132,21 @@ if submitted:
         'Car Age': [car_age]
     })
     
-    # --- Display Prediction ---
     predicted_price = pipeline.predict(input_data)[0]
     
     st.markdown("---")
-    st.header("Prediction Result")
+    st.header("📊 Prediction Result")
     st.metric(label="Predicted Car Price", value=f"₹ {predicted_price:.2f} Lakhs")
 
-    # --- Generate and Display SHAP Plot ---
-    st.header("How the Model Made This Prediction")
-    st.write("The plot below shows which features pushed the price higher (red) or lower (blue) from the model's baseline.")
+    st.header("🔍 How the Model Made This Prediction")
+    st.write("The SHAP plot below shows which features influenced the prediction:")
 
-    import streamlit.components.v1 as components
-    
     input_transformed = preprocessor.transform(input_data)
-    
-    # This robust block handles both old and new scikit-learn versions
+
     try:
         feature_names = preprocessor.get_feature_names_out()
     except (AttributeError, TypeError):
-        st.warning("Using manual fallback for feature names due to old scikit-learn version.")
+        st.warning("⚠️ Using manual fallback for feature names due to old scikit-learn version.")
         num_features = list(preprocessor.named_transformers_['num'].feature_names_in_)
         ohe_transformer = preprocessor.named_transformers_['cat']
         cat_features_original = list(ohe_transformer.feature_names_in_)
@@ -129,4 +172,4 @@ if submitted:
     )
     
     shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
-    st.components.v1.html(shap_html, height=200, scrolling=True)
+    st.components.v1.html(shap_html, height=250, scrolling=True)

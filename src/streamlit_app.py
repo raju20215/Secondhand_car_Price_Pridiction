@@ -57,7 +57,7 @@ st.markdown("""
         padding: 2rem;
         border-radius: 16px;
         box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-        margin-bottom: 2rem;
+        margin-bottom: 1rem; /* Reduced space between cards */
     }
 
     /* Metric Cards */
@@ -120,6 +120,9 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# --- Sidebar Title ---
+st.sidebar.title("Navigation")
 
 # --- Load Data ---
 @st.cache_data
@@ -269,4 +272,3 @@ with col2:
         # The st.switch_page function requires Streamlit 1.33.0 or newer.
         # The path below must EXACTLY match a file in your 'pages' directory.
         st.switch_page("pages/Prediction.py")
-

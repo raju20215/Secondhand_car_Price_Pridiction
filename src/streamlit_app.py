@@ -11,7 +11,7 @@ st.set_page_config(
 # --- Custom CSS for Modern UI ---
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
 
     .stApp {
         background-color: #f8fafc;
@@ -98,7 +98,7 @@ st.markdown('<div class="content-card">', unsafe_allow_html=True)
 st.subheader("🎯 Project Objective")
 st.write("""
 The primary objective of this project is to solve the problem of **price ambiguity** in the used car market.  
-We aim to develop a **machine learning model** that can accurately predict the value of a second-hand car 
+We aim to develop a **machine learning model** that can accurately predict the value of a second-hand car
 based on key features like **age, brand, mileage, and fuel type**.
 """)
 
@@ -151,8 +151,7 @@ This project demonstrates my expertise in:
 - 🔍 Data cleaning & preprocessing  
 - 📊 Exploratory Data Analysis (EDA)  
 - 🤖 Machine Learning model building  
-- 🚀 Interactive apps using **Streamlit**  
-""")
+- 🚀 Interactive apps using **Streamlit** """)
 with col2:
     st.subheader("🔗 Connect with me:")
     st.markdown("""
@@ -164,3 +163,4 @@ st.markdown('</div>', unsafe_allow_html=True)
 
 # --- Call to Action ---
 st.markdown('<div class="highlight-box">👉 Use the sidebar to explore the <b>EDA Dashboard</b> or try out the <b>Car Price Prediction Tool</b>!</div>', unsafe_allow_html=True)
+

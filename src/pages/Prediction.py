@@ -113,14 +113,15 @@ if st.button('**Predict Price**', use_container_width=True):
     
     shap_values = explainer.shap_values(input_transformed)
     
-    # --- Force Plot ---
+ # --- CORRECTED FORCE PLOT CALL ---
     force_plot = shap.force_plot(
         explainer.expected_value,
-        shap_values[0, :],
-        input_data.iloc[0], # Use original feature values for display
+        shap_values[0, :],           # The SHAP values for the first (and only) prediction
+        input_transformed_df.iloc[0],# The FEATURE VALUES for the first prediction
         matplotlib=False
     )
     
     # Display inside Streamlit
-    st.components.v1.html(f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>", height=200, scrolling=True)
+    shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
+    st.components.v1.html(shap_html, height=200, scrolling=True)
 

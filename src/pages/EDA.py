@@ -38,7 +38,7 @@ def load_and_clean_data(file_path):
 
 # Load the data using the corrected function
 # Make sure to use your original raw data file here
-df = load_and_clean_data('Cars24.csv') 
+df = load_and_clean_data('src/cars24_cleaned.csv') 
 
 # --- 3. Dashboard Title ---
 st.title("🔎 Exploratory Data Analysis ")

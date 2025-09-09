@@ -93,17 +93,34 @@ if st.button('**Predict Price**', use_container_width=True):
     import streamlit.components.v1 as components
     
     input_transformed = preprocessor.transform(input_data)
-    feature_names = preprocessor.get_feature_names_out()
+
+    # --- CODE CHANGE IS HERE ---
+    # This block handles both old and new scikit-learn versions
+    try:
+        # Try the new method first
+        feature_names = preprocessor.get_feature_names_out()
+    except AttributeError:
+        # Fallback to the old method if the new one fails
+        st.warning("Using fallback for feature names due to scikit-learn version.")
+        # For ColumnTransformer, we need to get names from each transformer inside it
+        feature_names = []
+        for name, trans, columns in preprocessor.transformers_:
+            if hasattr(trans, 'get_feature_names'):
+                names = trans.get_feature_names(columns)
+                feature_names.extend(names)
+            else:
+                feature_names.extend(columns)
+    
     shap_values = explainer.shap_values(input_transformed)
     
+    # --- Force Plot ---
     force_plot = shap.force_plot(
         explainer.expected_value,
         shap_values[0, :],
-        input_data.iloc[0], # Use original data for display
+        input_data.iloc[0], # Use original feature values for display
         matplotlib=False
     )
     
-    # The method you used to display the SHAP plot is correct for the JS version
-    shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
-    components.html(shap_html, height=200, scrolling=True)
+    # Display inside Streamlit
+    st.components.v1.html(f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>", height=200, scrolling=True)
 

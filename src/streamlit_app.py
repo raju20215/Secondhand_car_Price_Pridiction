@@ -34,6 +34,7 @@ st.markdown("""
         -webkit-text-fill-color: transparent;
         font-weight: 900;
         text-align: center;
+        text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
     }
     .main-header h4 {
         text-align: center;
@@ -91,6 +92,9 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# --- Sidebar Title ---
+st.sidebar.title("Navigation")
 
 # --- Load Data ---
 @st.cache_data

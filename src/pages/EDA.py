@@ -40,3 +40,4 @@ with col2:
     fig, ax = plt.subplots()
     sns.scatterplot(x='Car Age', y='Price(in Lakhs)', data=filtered_df, ax=ax, alpha=0.5)
     st.pyplot(fig)
+    

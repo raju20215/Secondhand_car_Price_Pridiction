@@ -9,8 +9,9 @@ st.set_page_config(page_title="Car Price Predictor", page_icon="🚀", layout="w
 
 # --- Custom CSS for UI ---
 st.markdown("""
-    <style>
-        .stApp {
+<style>
+/* Global background & font */
+.stApp {
     background-color: #f8f9fa;
     font-family: 'Segoe UI', sans-serif;
     color: #2c3e50 !important;
@@ -21,42 +22,30 @@ h1, h2, h3, h4, h5, h6, p, label, div, span {
     color: #2c3e50 !important;
 }
 
-/* Dropdowns & Selects */
-.stSelectbox div, .stMultiSelect div {
-    color: #2c3e50 !important;
-    background-color: #ffffff !important;
+/* Force dropdowns and selectbox text to be visible */
+div[data-baseweb="select"] span {
+    color: #2c3e50 !important;   /* text inside dropdown */
 }
-.stSelectbox label, .stMultiSelect label {
-    color: #2c3e50 !important;
-}
-
-/* Number Inputs */
-input[type=number] {
-    color: #2c3e50 !important;
-    background-color: #ffffff !important;
-    font-weight: 500 !important;
-}
-.stNumberInput label, .stNumberInput div {
-    color: #2c3e50 !important;
+div[data-baseweb="select"] div {
+    background-color: #ffffff !important;  /* dropdown background */
 }
 
-/* Text Inputs */
-.stTextInput input {
+/* Number input text */
+div[data-baseweb="input"] input {
     color: #2c3e50 !important;
     background-color: #ffffff !important;
     font-weight: 500 !important;
 }
-.stTextInput label {
-    color: #2c3e50 !important;
-}
 
-/* Radio Buttons */
-.stRadio label {
+/* Text input */
+input[type="text"] {
     color: #2c3e50 !important;
+    background-color: #ffffff !important;
+    font-weight: 500 !important;
 }
 
 /* Predict Button (Green Theme) */
-div.stButton > button {
+.stButton > button {
     background: linear-gradient(90deg, #28a745, #218838) !important;
     border-radius: 8px !important;
     color: white !important;
@@ -64,9 +53,11 @@ div.stButton > button {
     border: none !important;
     height: 3em !important;
     width: 100% !important;
+    transition: 0.3s ease-in-out;
 }
-div.stButton > button:hover {
+.stButton > button:hover {
     background: linear-gradient(90deg, #218838, #1e7e34) !important;
+    transform: scale(1.02);
 }
 
 /* Metrics Styling */
@@ -86,8 +77,9 @@ section[data-testid="stSidebar"] {
 section[data-testid="stSidebar"] * {
     color: white !important;
 }
-    </style>
+</style>
 """, unsafe_allow_html=True)
+
 
 # --- 1. Caching and Resource Loading ---
 @st.cache_resource

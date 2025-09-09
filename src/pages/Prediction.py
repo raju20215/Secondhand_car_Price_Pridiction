@@ -66,7 +66,7 @@ st.markdown("""
 
     /* Predict Button Styling */
     .stButton > button {
-        background: linear-gradient(90deg, #17a2b8, #007bff) !important; /* Teal to Blue gradient */
+        background: linear-gradient(90deg, #28a745, #218838) !important; /* New Green gradient */
         border-radius: 8px !important;
         color: white !important;
         font-weight: bold !important;
@@ -77,7 +77,7 @@ st.markdown("""
     }
     .stButton > button:hover {
         transform: scale(1.02);
-        box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); /* Matching green shadow */
     }
 
     /* Prediction Result Metric */
@@ -109,7 +109,7 @@ st.markdown("""
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
     div[data-testid="stInfo"] div { /* Target the inner div to ensure text is colored */
-        color: #0c4a6e !important; /* A darker, more saturated blue for text */
+        color: #333333 !important; /* New dark grey for better readability */
     }
 </style>
 """, unsafe_allow_html=True)

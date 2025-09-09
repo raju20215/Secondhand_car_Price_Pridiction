@@ -50,6 +50,15 @@ st.markdown("""
         border: 1px solid #ddd;
         color: #333 !important;
     }
+    
+    /* Improved focus style for inputs */
+    div[data-baseweb="select"] > div:focus-within,
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+        border-color: #17a2b8 !important;
+        box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.2) !important;
+    }
+
     label {
         font-weight: 700 !important;
         color: #0d3b66 !important;
@@ -90,6 +99,17 @@ st.markdown("""
         font-size: 2.5rem;
         font-weight: 700;
     }
+
+    /* st.info box styling for SHAP explanation */
+    div[data-testid="stInfo"] {
+        background-color: #e6f7ff; /* Light blue background */
+        border-left: 5px solid #1890ff; /* Blue accent */
+        padding: 1rem;
+        border-radius: 8px;
+    }
+    div[data-testid="stInfo"] * {
+        color: #0d3b66 !important; /* Dark blue text */
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -126,7 +146,6 @@ df = load_data(r'src/cars24_cleaned.csv')
 # --- App UI ---
 st.title('🚀 Car Price Prediction Tool')
 st.markdown("<h4 style='color: #5a7d9a;'>Enter the car's details below to get an accurate price estimate.</h4>", unsafe_allow_html=True)
-st.write("")
 
 if pipeline is None or df is None:
     st.error("⚠️ **Error:** A required file was not found. Please ensure 'src/car_price_predictor.pkl' and 'src/cars24_cleaned.csv' exist.")
@@ -215,8 +234,4 @@ if submitted:
     
     shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
     st.components.v1.html(shap_html, height=250, scrolling=True)
-
-
-
-
 

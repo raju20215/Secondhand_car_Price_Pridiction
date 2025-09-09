@@ -12,72 +12,89 @@ st.set_page_config(
 
 # --- Custom UI Styling ---
 st.markdown("""
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
 
-        /* Main app background and font */
-        .stApp {
-            background-color: #f0f2f6;
-            font-family: 'Roboto', sans-serif;
-            color: #333;
-        }
+    /* Main app background and font */
+    .stApp {
+        background-color: #f0f2f6;
+        font-family: 'Roboto', sans-serif;
+        color: #333;
+    }
 
-        /* Titles */
-        h1, h2, h3 {
-            color: #0d3b66 !important; /* Dark Slate Blue */
-            font-weight: 700 !important;
-        }
+    /* Titles */
+    h1, h2, h3 {
+        color: #0d3b66 !important; /* Dark Slate Blue */
+        font-weight: 700 !important;
+    }
+    
+    h3 {
+        font-size: 1.1rem !important;
+        color: #5a7d9a !important;
+        margin-bottom: 0.5rem !important;
+        font-weight: 400 !important;
+        text-transform: uppercase;
+    }
 
-        /* Sidebar */
-        section[data-testid="stSidebar"] {
-            background-color: #0d3b66 !important; /* Dark Slate Blue */
-        }
-        section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] label {
-            color: #fafafa !important; /* Off-white text */
-        }
-        
-        /* Dropdowns in sidebar */
-        section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] span,
-        section[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] span {
-            color: #333 !important;
-        }
+    /* Sidebar */
+    section[data-testid="stSidebar"] {
+        background-color: #0d3b66 !important; /* Dark Slate Blue */
+    }
+    section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] label {
+        color: #fafafa !important; /* Off-white text */
+    }
+    
+    /* Dropdowns in sidebar */
+    section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] span,
+    section[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] span {
+        color: #333 !important;
+    }
 
-        /* Metric cards */
-        div[data-testid="stMetric"] {
-            background-color: #ffffff;
-            border-left: 6px solid #17a2b8; /* Teal accent */
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        div[data-testid="stMetricValue"] {
-            color: #0d3b66;
-            font-weight: bold;
-            font-size: 24px;
-        }
+    /* Custom Metric Cards */
+    .metrics-container {
+        display: flex;
+        justify-content: space-around;
+        gap: 1.5rem;
+        margin: 1rem 0 2rem 0;
+    }
+    .metric-card {
+        background-color: #ffffff;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+        flex: 1;
+        border-bottom: 5px solid #17a2b8; /* Teal accent */
+    }
+    .metric-card p {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: #0d3b66 !important;
+        margin: 0;
+    }
 
-        /* Tabs Styling */
-        .stTabs [role="tab"] {
-            background-color: #e9ecef;
-            color: #333;
-            border-radius: 8px 8px 0 0;
-            padding: 10px 20px;
-            font-weight: 700;
-            transition: background-color 0.3s, color 0.3s;
-        }
-        .stTabs [aria-selected="true"] {
-            background-color: #0d3b66 !important; /* Dark blue for active tab */
-            color: white !important;
-        }
-        
-        /* Plot styling */
-        .stPlot {
-            border-radius: 10px;
-            padding: 1rem;
-            background-color: #ffffff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-    </style>
+    /* Tabs Styling */
+    .stTabs [role="tab"] {
+        background-color: #e9ecef;
+        color: #333;
+        border-radius: 8px 8px 0 0;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #0d3b66 !important; /* Dark blue for active tab */
+        color: white !important;
+    }
+    
+    /* Plot styling */
+    .stPlot {
+        border-radius: 10px;
+        padding: 1rem;
+        background-color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+</style>
 """, unsafe_allow_html=True)
 
 # --- Data Loading and Processing ---
@@ -96,9 +113,7 @@ df = load_cleaned_data('src/cars24_cleaned.csv')
 st.sidebar.header("📊 Data Filters")
 st.sidebar.write("Use the filters below to explore the dataset.")
 
-# Use the full list of brands for the filter
 all_brands = sorted(df['Brand'].unique())
-# Set a more reasonable default, e.g., top 5 by count
 top_brands_default = df['Brand'].value_counts().nlargest(5).index.tolist()
 
 selected_brands = st.sidebar.multiselect(
@@ -119,17 +134,34 @@ st.markdown("An interactive tool to visualize and understand the used car market
 
 # --- Key Metrics ---
 st.markdown("### Filtered Data at a Glance")
-col1, col2, col3 = st.columns(3)
-col1.metric("Total Listings", f"{len(filtered_df):,}")
-col2.metric("Average Price (Lakhs)", f"₹{filtered_df['Price(in Lakhs)'].mean():.2f}")
-col3.metric("Average Car Age (Years)", f"{filtered_df['Car Age'].mean():.1f}")
+
+total_listings = f"{len(filtered_df):,}"
+avg_price = f"₹{filtered_df['Price(in Lakhs)'].mean():.2f}"
+avg_age = f"{filtered_df['Car Age'].mean():.1f}"
+
+st.markdown(f"""
+<div class="metrics-container">
+    <div class="metric-card">
+        <h3>Total Listings</h3>
+        <p>🚗 {total_listings}</p>
+    </div>
+    <div class="metric-card">
+        <h3>Average Price (Lakhs)</h3>
+        <p>💰 {avg_price}</p>
+    </div>
+    <div class="metric-card">
+        <h3>Average Car Age (Years)</h3>
+        <p>📅 {avg_age}</p>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 
 st.write("---")
 
 # --- Analysis Tabs ---
 tab1, tab2 = st.tabs(["🔬 Univariate Analysis", "🔄 Bivariate Analysis"])
 
-# --- Univariate Analysis Tab ---
 with tab1:
     st.header("Analyze Single Variables")
     st.markdown("Explore the distribution and composition of individual features.")
@@ -145,7 +177,7 @@ with tab1:
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Histogram")
-            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
+            fig, ax = plt.subplots(figsize=(7, 5)) 
             sns.histplot(filtered_df, x=feature_to_analyze, kde=True, ax=ax, color="#17a2b8")
             ax.set_title(f"Distribution of {feature_to_analyze}")
             fig.tight_layout()
@@ -153,7 +185,7 @@ with tab1:
 
         with col2:
             st.write("#### Box Plot")
-            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
+            fig, ax = plt.subplots(figsize=(7, 5)) 
             sns.boxplot(x=filtered_df[feature_to_analyze], ax=ax, color="#17a2b8")
             ax.set_title(f"Box Plot of {feature_to_analyze}")
             fig.tight_layout()
@@ -164,7 +196,7 @@ with tab1:
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Count Plot")
-            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
+            fig, ax = plt.subplots(figsize=(7, 5))
             sns.countplot(
                 y=filtered_df[feature_to_analyze],
                 ax=ax,
@@ -178,13 +210,12 @@ with tab1:
         with col2:
             st.write("#### Pie Chart")
             value_counts = filtered_df[feature_to_analyze].value_counts()
-            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
-            ax.pie(value_counts, labels=value_counts.index, autopct='%1.1f%%', startangle=90)
+            fig, ax = plt.subplots(figsize=(7, 5))
+            ax.pie(value_counts, labels=value_counts.index, autopct='%1.1f%%', startangle=90, wedgeprops=dict(width=0.4))
             ax.axis('equal')
             ax.set_title(f"Proportion of each category in {feature_to_analyze}")
             st.pyplot(fig)
 
-# --- Bivariate Analysis Tab ---
 with tab2:
     st.header("Analyze Relationships Between Two Variables")
     st.markdown("Explore how different features interact with each other.")
@@ -192,10 +223,10 @@ with tab2:
     col1, col2 = st.columns(2)
     with col1:
         x_var = st.selectbox("Select X-axis Variable", options=filtered_df.columns,
-                             index=list(filtered_df.columns).index('Car Age'))
+                             index=list(filtered_df.columns).index('Car Age'), key="x_var")
     with col2:
         y_var = st.selectbox("Select Y-axis Variable", options=filtered_df.columns,
-                             index=list(filtered_df.columns).index('Price(in Lakhs)'))
+                             index=list(filtered_df.columns).index('Price(in Lakhs)'), key="y_var")
 
     is_x_numeric = pd.api.types.is_numeric_dtype(filtered_df[x_var])
     is_y_numeric = pd.api.types.is_numeric_dtype(filtered_df[y_var])
@@ -206,7 +237,7 @@ with tab2:
     if is_x_numeric and is_y_numeric:
         st.write("Displaying **Scatter Plot**.")
         sns.scatterplot(data=filtered_df, x=x_var, y=y_var, ax=ax_bivar, alpha=0.6, color="#0d3b66")
-        sns.regplot(data=filtered_df, x=x_var, y=y_var, scatter=False, color='#e63946', ax=ax_bivar) # Red regression line
+        sns.regplot(data=filtered_df, x=x_var, y=y_var, scatter=False, color='#e63946', ax=ax_bivar)
         ax_bivar.set_title(f"{y_var} vs. {x_var}")
 
     elif not is_x_numeric and is_y_numeric:

@@ -182,6 +182,7 @@ st.markdown('</div>', unsafe_allow_html=True)
 # --- New Section: Project Workflow ---
 st.markdown('<div class="content-card">', unsafe_allow_html=True)
 st.subheader("⚙️ Project Workflow")
+st.image("https://i.imgur.com/f7J6f6e.png", caption="A visual representation of the project workflow from data collection to deployment.", use_container_width=True)
 st.write("The project followed a structured machine learning workflow to ensure robust and reliable results:")
 st.markdown("""
 1.  **Data Collection & Cleaning:** Sourced raw data and performed extensive cleaning to handle missing values, duplicates, and inconsistencies.

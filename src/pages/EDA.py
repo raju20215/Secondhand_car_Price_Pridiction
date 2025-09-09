@@ -1,3 +1,5 @@
+# File: pages/1_📊_EDA_Dashboard.py
+
 import streamlit as st
 import pandas as pd
 import seaborn as sns
@@ -10,15 +12,19 @@ st.set_page_config(
     layout="wide"
 )
 
-# --- 2. Data Loading and Processing ---
+# --- 2. Data Loading and Processing (CORRECTED) ---
 @st.cache_data
 def load_cleaned_data(file_path):
     """
-    Loads the pre-cleaned dataset and ensures correct data types.
+    Loads the pre-cleaned dataset and ensures correct data types for plotting.
     """
     df = pd.read_csv(file_path)
+    
+    # Ensure 'Ownership' is treated as a categorical feature,
+    # even though it's a number in the cleaned file.
     if 'Ownership' in df.columns:
         df['Ownership'] = df['Ownership'].astype('category')
+    
     return df
 
 # Load your pre-cleaned CSV file
@@ -137,3 +143,7 @@ with tab2:
     else:
         st.write("Displaying **Heatmap**.")
         crosstab = pd.crosstab(filtered_df[x_var], filtered_df[y_var])
+        sns.heatmap(crosstab, annot=True, fmt='d', cmap='YlGnBu', ax=ax_bivar)
+        ax_bivar.set_title(f"Heatmap of {x_var} vs. {y_var}")
+
+    st.pyplot(fig_bivar)

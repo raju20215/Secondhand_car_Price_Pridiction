@@ -63,10 +63,13 @@ st.markdown("""
         font-weight: 700 !important;
         color: #0d3b66 !important;
     }
-
-        /* Predict Button Styling */
-    .stButton > button {
-        background: linear-gradient(90deg, #4CAF50, #2E7D32) !important; /* Bright green gradient */
+    
+    /* Predict Button Styling (works for form-submit too) */
+    div.stButton > button,
+    .stButton > button,
+    div[data-testid="stFormSubmit"] > button,
+    button[data-testid="stFormSubmit"] {
+        background: linear-gradient(90deg, #4CAF50, #2E7D32) !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         border-radius: 10px !important;
@@ -75,12 +78,26 @@ st.markdown("""
         width: 100% !important;
         cursor: pointer !important;
         transition: all 0.3s ease-in-out;
+        opacity: 1 !important;
+        filter: none !important;
     }
     
-    .stButton > button:hover {
+    /* Hover effect */
+    div.stButton > button:hover,
+    .stButton > button:hover,
+    div[data-testid="stFormSubmit"] > button:hover,
+    button[data-testid="stFormSubmit"]:hover {
         background: linear-gradient(90deg, #66BB6A, #388E3C) !important;
         transform: scale(1.05);
         box-shadow: 0 4px 15px rgba(56, 142, 60, 0.4);
+    }
+    
+    /* Disabled state */
+    div.stButton > button:disabled,
+    .stButton > button:disabled,
+    div[data-testid="stFormSubmit"] > button:disabled {
+        opacity: 0.6 !important;
+        cursor: not-allowed !important;
     }
 
 

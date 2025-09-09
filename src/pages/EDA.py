@@ -101,7 +101,7 @@ all_brands = sorted(df['Brand'].unique())
 # Set a more reasonable default, e.g., top 5 by count
 top_brands_default = df['Brand'].value_counts().nlargest(5).index.tolist()
 
-selected_brands = st.sidebar.multoselect(
+selected_brands = st.sidebar.multiselect(
     'Filter by Car Brand',
     options=all_brands,
     default=top_brands_default

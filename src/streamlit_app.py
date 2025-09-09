@@ -99,8 +99,30 @@ st.markdown("""
         transform: scale(1.02);
         box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
     }
+
+    /* Technology Stack Styling */
+    .tech-stack-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+    .tech-tag {
+        background-color: #eef2ff; /* Light indigo background */
+        color: #4338ca; /* Indigo text */
+        padding: 0.5rem 1rem;
+        border-radius: 9999px; /* Pill shape */
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid #c7d2fe; /* Lighter indigo border */
+        display: inline-block;
+    }
 </style>
 """, unsafe_allow_html=True)
+
+# --- Sidebar Title ---
+st.sidebar.title("Navigation")
 
 # --- Load Data ---
 @st.cache_data
@@ -145,16 +167,16 @@ st.markdown('</div>', unsafe_allow_html=True)
 st.markdown('<div class="content-card">', unsafe_allow_html=True)
 st.subheader("🛠️ Technology Stack")
 st.write("This project leverages a modern stack of data science and web development tools:")
-col1, col2, col3 = st.columns(3)
-with col1:
-    st.markdown("- **Python:** Core programming language.")
-    st.markdown("- **Pandas:** For data manipulation and analysis.")
-with col2:
-    st.markdown("- **Scikit-learn:** For building and evaluating machine learning models.")
-    st.markdown("- **Matplotlib & Seaborn:** For data visualization.")
-with col3:
-    st.markdown("- **Streamlit:** For creating and deploying the interactive web application.")
-    st.markdown("- **SHAP:** For model interpretability and explaining predictions.")
+st.markdown("""
+<div class="tech-stack-container">
+    <span class="tech-tag">🐍 Python</span>
+    <span class="tech-tag">🐼 Pandas</span>
+    <span class="tech-tag">🤖 Scikit-learn</span>
+    <span class="tech-tag">📊 Matplotlib & Seaborn</span>
+    <span class="tech-tag">🚀 Streamlit</span>
+    <span class="tech-tag">🧠 SHAP</span>
+</div>
+""", unsafe_allow_html=True)
 st.markdown('</div>', unsafe_allow_html=True)
 
 # --- New Section: Project Workflow ---
@@ -238,10 +260,10 @@ with col1:
     if st.button("📊 Explore the Data Dashboard", use_container_width=True):
         # The st.switch_page function requires Streamlit 1.33.0 or newer.
         # The path below must EXACTLY match a file in your 'pages' directory.
-        st.switch_page("pages/EDA.py")
+        st.switch_page("pages/1_📊_EDA_Dashboard.py")
 with col2:
     if st.button("⚙️ Get a Price Prediction", use_container_width=True):
         # The st.switch_page function requires Streamlit 1.33.0 or newer.
         # The path below must EXACTLY match a file in your 'pages' directory.
-        st.switch_page("pages/Prediction.py")
+        st.switch_page("pages/2_🚀_Price_Predictor.py")
 

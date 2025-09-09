@@ -19,6 +19,14 @@ st.markdown("""
         color: #333;
     }
 
+    /* Sidebar Styling */
+    section[data-testid="stSidebar"] {
+        background-color: #0d3b66 !important; /* Dark Slate Blue */
+    }
+    section[data-testid="stSidebar"] * {
+        color: #fafafa !important; /* Off-white text */
+    }
+
     /* Gradient Header */
     .main-header h1 {
         background: linear-gradient(90deg, #0d3b66, #17a2b8);
@@ -65,15 +73,21 @@ st.markdown("""
         border: 1px solid #e0e0e0;
         border-radius: 12px;
     }
-
-    /* Highlight Box */
-    .highlight-box {
-        background-color: #e6f7ff;
-        border-left: 6px solid #1890ff;
-        padding: 1.5rem;
-        border-radius: 10px;
-        font-size: 1rem;
-        margin-top: 1rem;
+    
+    /* Navigation Button Styling */
+    div.stButton > button {
+        background: linear-gradient(90deg, #17a2b8, #007bff) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        border: none !important;
+        height: 3.5em !important;
+        transition: all 0.3s ease-in-out;
+    }
+    
+    div.stButton > button:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -113,6 +127,36 @@ A reliable prediction tool empowers stakeholders with an **unbiased, data-driven
 helping build trust, enabling fairer negotiations, and streamlining transactions in the automotive industry.
 """)
 st.markdown('</div>', unsafe_allow_html=True)
+
+# --- New Section: Technology Stack ---
+st.markdown('<div class="content-card">', unsafe_allow_html=True)
+st.subheader("🛠️ Technology Stack")
+st.write("This project leverages a modern stack of data science and web development tools:")
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.markdown("- **Python:** Core programming language.")
+    st.markdown("- **Pandas:** For data manipulation and analysis.")
+with col2:
+    st.markdown("- **Scikit-learn:** For building and evaluating machine learning models.")
+    st.markdown("- **Matplotlib & Seaborn:** For data visualization.")
+with col3:
+    st.markdown("- **Streamlit:** For creating and deploying the interactive web application.")
+    st.markdown("- **SHAP:** For model interpretability and explaining predictions.")
+st.markdown('</div>', unsafe_allow_html=True)
+
+# --- New Section: Project Workflow ---
+st.markdown('<div class="content-card">', unsafe_allow_html=True)
+st.subheader("⚙️ Project Workflow")
+st.write("The project followed a structured machine learning workflow to ensure robust and reliable results:")
+st.markdown("""
+1.  **Data Collection & Cleaning:** Sourced raw data and performed extensive cleaning to handle missing values, duplicates, and inconsistencies.
+2.  **Exploratory Data Analysis (EDA):** Visualized data to uncover patterns, correlations, and key features influencing car prices.
+3.  **Feature Engineering:** Created new features like 'Car Age' from existing data to improve model performance.
+4.  **Model Training & Evaluation:** Trained multiple regression models and selected the best-performing one based on metrics like R-squared and RMSE.
+5.  **Interactive Application:** Developed this Streamlit dashboard to provide an intuitive interface for users to interact with the model.
+""")
+st.markdown('</div>', unsafe_allow_html=True)
+
 
 # --- Dataset Section ---
 st.markdown('<div class="content-card">', unsafe_allow_html=True)
@@ -161,6 +205,15 @@ with col2:
     """)
 st.markdown('</div>', unsafe_allow_html=True)
 
-# --- Call to Action ---
-st.markdown('<div class="highlight-box">👉 Use the sidebar to explore the <b>EDA Dashboard</b> or try out the <b>Car Price Prediction Tool</b>!</div>', unsafe_allow_html=True)
+
+# --- New Section: Call to Action Buttons ---
+st.markdown("---")
+st.subheader("🚀 Take the Next Step")
+col1, col2 = st.columns(2)
+with col1:
+    if st.button("📊 Explore the Data Dashboard", use_container_width=True):
+        st.switch_page("pages/1_📊_EDA_Dashboard.py")
+with col2:
+    if st.button("⚙️ Get a Price Prediction", use_container_width=True):
+        st.switch_page("pages/2_🚀_Price_Predictor.py")
 

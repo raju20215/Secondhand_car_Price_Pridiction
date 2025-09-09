@@ -87,36 +87,34 @@ if st.button('**Predict Price**', use_container_width=True):
 
     import streamlit.components.v1 as components
     
-    # --- Preprocessing and Debugging ---
+    # --- Preprocessing and Feature Name Generation ---
     input_transformed = preprocessor.transform(input_data)
-    
-    # Convert to dense array if it's a sparse matrix (common in older sklearn)
-    if hasattr(input_transformed, "toarray"):
-        input_transformed = input_transformed.toarray()
 
-    # Get feature names with robust fallback
     try:
+        # Try the modern method first
         feature_names = preprocessor.get_feature_names_out()
     except AttributeError:
+        # **BULLETPROOF FALLBACK**
         st.warning("Using fallback for feature names due to scikit-learn version.")
-        # Get feature names from each transformer within the ColumnTransformer
+        
+        # Get numerical feature names directly from the transformer
         num_features = preprocessor.named_transformers_['num'].get_feature_names_out()
-        cat_features = preprocessor.named_transformers_['cat'].get_feature_names_out()
+        
+        # Get categorical feature names using the OLDER, more compatible method
+        ohe_transformer = preprocessor.named_transformers_['cat']
+        cat_features_original = ohe_transformer.feature_names_in_
+        cat_features = ohe_transformer.get_feature_names(cat_features_original)
+        
+        # Combine the feature names
         feature_names = np.concatenate([num_features, cat_features])
-
-    # --- Debugging Output ---
-    st.write("--- Debug Info ---")
-    st.write(f"Shape of transformed data: `{input_transformed.shape}`")
-    st.write(f"Number of feature names generated: `{len(feature_names)}`")
-    st.write("--------------------")
-
-    # Check for shape mismatch before creating DataFrame
-    if input_transformed.shape[1] != len(feature_names):
-        st.error(f"Shape mismatch: Transformed data has {input_transformed.shape[1]} columns, but we generated {len(feature_names)} feature names. Please check the scikit-learn version compatibility.")
-        st.stop()
 
     # --- SHAP Plot Generation ---
     shap_values = explainer.shap_values(input_transformed)
+    
+    # Ensure transformed data is a dense array for DataFrame creation
+    if hasattr(input_transformed, "toarray"):
+        input_transformed = input_transformed.toarray()
+        
     input_transformed_df = pd.DataFrame(input_transformed, columns=feature_names)
     
     force_plot = shap.force_plot(

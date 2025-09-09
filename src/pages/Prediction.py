@@ -77,7 +77,7 @@ st.markdown("""
     }
     .stButton > button:hover {
         transform: scale(1.02);
-        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); /* Matching blue shadow */
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); /* Matching green shadow */
     }
 
     /* Prediction Result Metric */
@@ -98,19 +98,6 @@ st.markdown("""
      div[data-testid="stMetric"] p {
         font-size: 2.5rem;
         font-weight: 700;
-    }
-
-  /* st.info box styling for SHAP explanation */
-    div[data-testid="stInfo"] {
-        background-color: #e9f5f8 !important; /* A slightly different light blue for better visibility */
-        border-left: 6px solid #17a2b8 !important; /* A teal color to match the theme */
-        padding: 1.25rem !important;
-        border-radius: 10px !important;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
-    }
-    /* Target all text elements within the info box for consistent color */
-    div[data-testid="stInfo"] * {
-        color: #0d3b66 !important; /* Dark Slate Blue for high contrast */
     }
 </style>
 """, unsafe_allow_html=True)
@@ -173,17 +160,37 @@ with st.form("prediction_form"):
         
     with col2:
         fuel = st.selectbox('Fuel Type', fuel_types)
-        year = st.number_input('Manufacturing Year', 2000, 2024, 2018)
+        year = st.number_input('Manufacturing Year', 2000, 2025, 2018)
         km_driven = st.number_input('Kilometers Driven', 0, 500000, 50000, 1000)
         ownership = st.selectbox('Ownership (e.g., 1 for First Owner)', ownership_options)
 
     submitted = st.form_submit_button('Predict Price')
 st.markdown('</div>', unsafe_allow_html=True)
 
- # ✅ Color logic for Predicted Price (green before click → red after click)
-    price_color = "red" if submitted else "green"
 
-    # ✅ Fade-in animation (CSS keyframes)
+# --- Prediction & SHAP Explanation ---
+if submitted:
+    # --- Calculation ---
+    current_year = 2025 
+    car_age = current_year - year
+    
+    input_data = pd.DataFrame({
+        'KM Driven': [km_driven],
+        'Fuel Type': [fuel],
+        'Transmission Type': [transmission],
+        'Ownership': [ownership],
+        'Brand': [selected_brand],
+        'Model_Only': [selected_model],
+        'Car Age': [car_age]
+    })
+    
+    predicted_price = pipeline.predict(input_data)[0]
+    
+    # --- Display Results ---
+    st.markdown("---")
+    st.header("📊 Prediction Result")
+    
+    # Custom HTML for price display with fade-in animation
     st.markdown(
         f"""
         <style>
@@ -203,7 +210,7 @@ st.markdown('</div>', unsafe_allow_html=True)
             <label style="font-size:1.2rem; color:white; text-shadow:1px 1px 2px rgba(0,0,0,0.3);">
                 Predicted Car Price
             </label>
-            <p style="font-size:2.5rem; font-weight:700; color:{price_color}; 
+            <p style="font-size:2.5rem; font-weight:700; color:white; 
                       text-shadow:1px 1px 2px rgba(0,0,0,0.3); margin:0;">
                 ₹ {predicted_price:.2f} Lakhs
             </p>
@@ -214,47 +221,25 @@ st.markdown('</div>', unsafe_allow_html=True)
 
     st.header("🔍 How the Model Made This Prediction")
 
-    # ✅ Improved SHAP explanation box (better bg & text contrast)
+    # Custom HTML for SHAP explanation box
     st.markdown(
         """
         <div style="background-color:#fff8e1;  /* light yellow bg */
                     border-left:6px solid #ff9800; /* orange accent */
                     padding:1.25rem; border-radius:10px; 
-                    box-shadow:0 2px 4px rgba(0,0,0,0.05);">
-            <p style="color:#333; font-weight:600; font-size:1rem;">
+                    box-shadow:0 2px 4px rgba(0,0,0,0.05); margin-top: 1rem;">
+            <p style="color:#333; font-weight:400; font-size:1rem; margin:0;">
                 📌 The SHAP plot below shows which features pushed the prediction 
                 <span style="color:red; font-weight:bold;">higher (in red)</span> 
                 or <span style="color:blue; font-weight:bold;">lower (in blue)</span> 
-                from the base value.  
-                The size of the bar indicates the magnitude of the feature's impact.
+                from the base value. The size of the bar indicates the magnitude of the feature's impact.
             </p>
         </div>
         """,
         unsafe_allow_html=True
     )
-# --- Prediction & SHAP Explanation ---
-if submitted:
-    car_age = 2025 - year
-    
-    input_data = pd.DataFrame({
-        'KM Driven': [km_driven],
-        'Fuel Type': [fuel],
-        'Transmission Type': [transmission],
-        'Ownership': [ownership],
-        'Brand': [selected_brand],
-        'Model_Only': [selected_model],
-        'Car Age': [car_age]
-    })
-    
-    predicted_price = pipeline.predict(input_data)[0]
-    
-    st.markdown("---")
-    st.header("📊 Prediction Result")
-    st.metric(label="Predicted Car Price", value=f"₹ {predicted_price:.2f} Lakhs")
 
-    st.header("🔍 How the Model Made This Prediction")
-    st.info("The SHAP plot below shows which features pushed the prediction higher (in red) or lower (in blue) from the base value. The size of the bar indicates the magnitude of the feature's impact.")
-
+    # --- SHAP Calculation and Plotting ---
     input_transformed = preprocessor.transform(input_data)
 
     try:

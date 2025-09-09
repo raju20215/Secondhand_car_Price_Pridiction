@@ -8,6 +8,45 @@ st.set_page_config(
     layout="wide"
 )
 
+# --- Custom CSS for Styling ---
+st.markdown("""
+    <style>
+        /* Main app background */
+        .stApp {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Titles */
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+
+        /* Metrics cards */
+        div[data-testid="stMetric"] {
+            background: #ffffff;
+            padding: 20px 10px;
+            border-radius: 12px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Sidebar */
+        section[data-testid="stSidebar"] {
+            background-color: #2c3e50 !important;
+        }
+        section[data-testid="stSidebar"] .css-1v0mbdj, .css-qbe2hs {
+            color: white !important;
+        }
+
+        /* Expander */
+        .streamlit-expanderHeader {
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+""", unsafe_allow_html=True)
+
 # --- Caching and Data Loading ---
 @st.cache_data
 def load_data(data_path):
@@ -23,33 +62,34 @@ df = load_data('src/cars24_cleaned.csv')
 
 # --- Header Section ---
 with st.container():
-    st.title("Second Hand Car Price Prediction App 🚗")
-    st.subheader("Bringing Transparency to the Used Car Market with Machine Learning")
-    st.write("---")
+    st.markdown("<h1 style='text-align: center;'>🚗 Second Hand Car Price Prediction</h1>", unsafe_allow_html=True)
+    st.markdown("<h4 style='text-align: center; color: gray;'>Bringing Transparency to the Used Car Market with Machine Learning</h4>", unsafe_allow_html=True)
+    st.write("")
 
 # --- Project Introduction & Objectives ---
 with st.container():
     col1, col2 = st.columns((2, 1))
     with col1:
-        st.header("📖 Project Introduction")
+        st.subheader("📖 Project Introduction")
         st.write("""
-        The second-hand car market in India is a rapidly growing, yet highly unorganized sector. Prices for used cars can vary significantly based on a multitude of factors, making it challenging for both buyers and sellers to determine a fair market value.
+        The second-hand car market in India is rapidly growing but remains highly unorganized. Prices vary
+        significantly, making it difficult for buyers and sellers to assess fair market value.
 
-        This project aims to bring clarity to this complex market by leveraging the power of machine learning. We have developed a predictive model that estimates the price of a used car based on its key features.
+        This project leverages machine learning to predict accurate used car prices, providing clarity and
+        fairness in the market.
         """)
-
     with col2:
-        st.header("🎯 Objectives")
+        st.subheader("🎯 Objectives")
         st.markdown("""
-        - **Predict** prices with >90% accuracy.
-        - **Provide** an interactive EDA dashboard.
-        - **Serve** as a practical tool for buyers and sellers.
+        - ✅ Predict prices with >90% accuracy.  
+        - 📊 Provide an interactive EDA dashboard.  
+        - 🤝 Serve as a practical tool for buyers and sellers.  
         """)
 st.write("---")
 
 # --- About the Dataset Section ---
 with st.container():
-    st.header("💾 About the Dataset")
+    st.subheader("💾 About the Dataset")
     if df is not None:
         col1, col2 = st.columns(2)
         with col1:
@@ -57,36 +97,41 @@ with st.container():
         with col2:
             st.metric(label="Unique Car Brands Covered", value=df['Brand'].nunique())
     
-    st.write("The model was trained on a comprehensive dataset of used car listings. The key features used in this analysis are:")
-
-    # Using an expander for a cleaner look
-    with st.expander("View Dataset Features"):
+    st.write("Our predictive model is trained on a rich dataset of used car listings with diverse features.")
+    
+    with st.expander("📂 View Dataset Features"):
         st.markdown("""
-        - **Year:** The year the car was manufactured.
-        - **Car Model:** The full name of the car model (e.g., 'Maruti Swift Dzire').
-        - **KM Driven:** The total number of kilometers the car has been driven.
-        - **Fuel Type:** The type of fuel the car uses (e.g., Petrol, Diesel, CNG).
-        - **Transmission Type:** The type of transmission in the car (Manual or Auto).
-        - **Ownership:** The number of previous owners.
-        - **Price(in Lakhs):** The target variable for prediction.
+        - **Year**: Manufacturing year of the car  
+        - **Car Model**: Model name (e.g., Maruti Swift Dzire)  
+        - **KM Driven**: Total kilometers driven  
+        - **Fuel Type**: Petrol, Diesel, CNG, etc.  
+        - **Transmission Type**: Manual / Automatic  
+        - **Ownership**: Number of previous owners  
+        - **Price(in Lakhs)**: Target variable for prediction  
         """)
+
 st.write("---")
 
 # --- About Me Section ---
 with st.container():
-    st.header("👨‍💻 About Me")
+    st.subheader("👨‍💻 About Me")
     col1, col2 = st.columns([3, 1])
     with col1:
         st.write("""
-        Hello! I am a passionate Data Scientist and Machine Learning Engineer. I specialize in building end-to-end data products, from data collection and analysis to model deployment. This project showcases my skills in data cleaning, exploratory data analysis (EDA), model building, and creating interactive web applications with Streamlit.
+        Hello! I am a passionate **Data Scientist & ML Engineer** specializing in building end-to-end data products.  
+        This project demonstrates my expertise in:
+        - Data cleaning & preprocessing  
+        - Exploratory Data Analysis (EDA)  
+        - Machine Learning model building  
+        - Interactive apps using **Streamlit** 🚀
         """)
     with col2:
-        st.subheader("Connect with me:")
+        st.subheader("🔗 Connect with me:")
         st.markdown("""
-        - **[LinkedIn](https://www.linkedin.com/)**
-        - **[GitHub](https://github.com/)**
-        - **[Portfolio](https://www.google.com/)**
+        - [💼 LinkedIn](https://www.linkedin.com/)  
+        - [🐙 GitHub](https://github.com/)  
+        - [🌐 Portfolio](https://www.google.com/)  
         """)
 
 # --- Final Call to Action ---
-st.info("👈 Select a page from the sidebar to explore the EDA Dashboard or get a price prediction!")
+st.success("👉 Use the sidebar to explore the **EDA Dashboard** or try out the **Car Price Prediction Tool**!")

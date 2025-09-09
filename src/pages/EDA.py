@@ -36,7 +36,7 @@ st.markdown("Analyze single variables (Univariate) and relationships between two
 
 # --- Sidebar Filters ---
 st.sidebar.header("Data Filters")
-selected_brands = st.sidebar.multiselet(
+selected_brands = st.sidebar.multiselect( 
     'Filter by Car Brand',
     options=sorted(df['Brand'].unique()),
     default=sorted(df['Brand'].unique())[:5]

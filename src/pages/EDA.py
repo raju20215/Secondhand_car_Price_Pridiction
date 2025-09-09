@@ -1,10 +1,9 @@
-# File: pages/1_📊_EDA_Dashboard.py
 import streamlit as st
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-# --- 1. Page Configuration ---
+# --- Page Configuration ---
 st.set_page_config(
     page_title="Car Price EDA Dashboard",
     page_icon="📊",
@@ -14,64 +13,78 @@ st.set_page_config(
 # --- Custom UI Styling ---
 st.markdown("""
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        /* Main app background and font */
+        .stApp {
+            background-color: #f0f2f6;
+            font-family: 'Roboto', sans-serif;
+            color: #333;
+        }
+
+        /* Titles */
+        h1, h2, h3 {
+            color: #0d3b66 !important; /* Dark Slate Blue */
+            font-weight: 700 !important;
+        }
+
         /* Sidebar */
-        [data-testid="stSidebar"] {
-            background-color: #f8f9fa;
-            color: black;
+        section[data-testid="stSidebar"] {
+            background-color: #0d3b66 !important; /* Dark Slate Blue */
+        }
+        section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] label {
+            color: #fafafa !important; /* Off-white text */
+        }
+        
+        /* Dropdowns in sidebar */
+        section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] span,
+        section[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] span {
+            color: #333 !important;
         }
 
-        /* Dropdowns */
-        .stSelectbox label, .stMultiSelect label {
-            color: black !important;
-            font-weight: 600;
+        /* Metric cards */
+        div[data-testid="stMetric"] {
+            background-color: #ffffff;
+            border-left: 6px solid #17a2b8; /* Teal accent */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        .stSelectbox div[data-baseweb="select"] span,
-        .stMultiSelect div[data-baseweb="select"] span {
-            color: black !important;
-        }
-
-        /* Predict Button (if exists later) */
-        div.stButton > button:first-child {
-            background-color: #28a745;
-            color: white;
+        div[data-testid="stMetricValue"] {
+            color: #0d3b66;
             font-weight: bold;
-            border-radius: 8px;
-            border: none;
-        }
-        div.stButton > button:first-child:hover {
-            background-color: #218838;
-            color: white;
+            font-size: 24px;
         }
 
-        /* Metric Numbers */
-        [data-testid="stMetricValue"] {
-            color: #2c3e50;
-            font-weight: bold;
-            font-size: 20px;
-        }
-
-        /* Tabs */
+        /* Tabs Styling */
         .stTabs [role="tab"] {
             background-color: #e9ecef;
-            color: black;
-            border-radius: 8px;
-            padding: 8px;
-            margin: 2px;
+            color: #333;
+            border-radius: 8px 8px 0 0;
+            padding: 10px 20px;
+            font-weight: 700;
+            transition: background-color 0.3s, color 0.3s;
         }
         .stTabs [aria-selected="true"] {
-            background-color: #28a745 !important;
+            background-color: #0d3b66 !important; /* Dark blue for active tab */
             color: white !important;
+        }
+        
+        /* Plot styling */
+        .stPlot {
+            border-radius: 10px;
+            padding: 1rem;
+            background-color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
     </style>
 """, unsafe_allow_html=True)
 
-# --- 2. Data Loading and Processing (CORRECTED) ---
+# --- Data Loading and Processing ---
 @st.cache_data
 def load_cleaned_data(file_path):
     """ Loads the pre-cleaned dataset and ensures correct data types for plotting. """
     df = pd.read_csv(file_path)
-    # Ensure 'Ownership' is treated as a categorical feature,
-    # even though it's a number in the cleaned file.
     if 'Ownership' in df.columns:
         df['Ownership'] = df['Ownership'].astype('category')
     return df
@@ -79,19 +92,28 @@ def load_cleaned_data(file_path):
 # Load your pre-cleaned CSV file
 df = load_cleaned_data('src/cars24_cleaned.csv')
 
-# --- 3. Sidebar Filters ---
-st.sidebar.header("Data Filters")
+# --- Sidebar Filters ---
+st.sidebar.header("📊 Data Filters")
 st.sidebar.write("Use the filters below to explore the dataset.")
+
+# Use the full list of brands for the filter
+all_brands = sorted(df['Brand'].unique())
+# Set a more reasonable default, e.g., top 5 by count
+top_brands_default = df['Brand'].value_counts().nlargest(5).index.tolist()
 
 selected_brands = st.sidebar.multiselect(
     'Filter by Car Brand',
-    options=sorted(df['Brand'].unique()),
-    default=sorted(df['Brand'].unique())[:5]  # Default to first 5 brands
+    options=all_brands,
+    default=top_brands_default
 )
+
+if not selected_brands:
+    st.warning("Please select at least one car brand from the sidebar.")
+    st.stop()
 
 filtered_df = df[df['Brand'].isin(selected_brands)]
 
-# --- 4. Main Dashboard ---
+# --- Main Dashboard ---
 st.title("🔎 Exploratory Data Analysis Dashboard")
 st.markdown("An interactive tool to visualize and understand the used car market.")
 
@@ -104,7 +126,7 @@ col3.metric("Average Car Age (Years)", f"{filtered_df['Car Age'].mean():.1f}")
 
 st.write("---")
 
-# --- 5. Analysis Tabs ---
+# --- Analysis Tabs ---
 tab1, tab2 = st.tabs(["🔬 Univariate Analysis", "🔄 Bivariate Analysis"])
 
 # --- Univariate Analysis Tab ---
@@ -120,25 +142,23 @@ with tab1:
 
     if pd.api.types.is_numeric_dtype(filtered_df[feature_to_analyze]):
         st.subheader(f"Analysis of '{feature_to_analyze}' (Numeric)")
-
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Histogram")
             fig, ax = plt.subplots()
-            sns.histplot(filtered_df, x=feature_to_analyze, kde=True, ax=ax)
+            sns.histplot(filtered_df, x=feature_to_analyze, kde=True, ax=ax, color="#17a2b8")
             ax.set_title(f"Distribution of {feature_to_analyze}")
             st.pyplot(fig)
 
         with col2:
             st.write("#### Box Plot")
             fig, ax = plt.subplots()
-            sns.boxplot(x=filtered_df[feature_to_analyze], ax=ax)
+            sns.boxplot(x=filtered_df[feature_to_analyze], ax=ax, color="#17a2b8")
             ax.set_title(f"Box Plot of {feature_to_analyze}")
             st.pyplot(fig)
 
     else:
         st.subheader(f"Analysis of '{feature_to_analyze}' (Categorical)")
-
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Count Plot")
@@ -182,19 +202,19 @@ with tab2:
 
     if is_x_numeric and is_y_numeric:
         st.write("Displaying **Scatter Plot**.")
-        sns.scatterplot(data=filtered_df, x=x_var, y=y_var, ax=ax_bivar, alpha=0.5)
-        sns.regplot(data=filtered_df, x=x_var, y=y_var, scatter=False, color='red', ax=ax_bivar)
+        sns.scatterplot(data=filtered_df, x=x_var, y=y_var, ax=ax_bivar, alpha=0.6, color="#0d3b66")
+        sns.regplot(data=filtered_df, x=x_var, y=y_var, scatter=False, color='#e63946', ax=ax_bivar) # Red regression line
         ax_bivar.set_title(f"{y_var} vs. {x_var}")
 
     elif not is_x_numeric and is_y_numeric:
         st.write("Displaying **Box Plot**.")
-        sns.boxplot(data=filtered_df, x=x_var, y=y_var, ax=ax_bivar)
+        sns.boxplot(data=filtered_df, x=x_var, y=y_var, ax=ax_bivar, palette="Blues")
         ax_bivar.set_title(f"{y_var} distribution across {x_var}")
         ax_bivar.tick_params(axis='x', rotation=45)
 
     elif is_x_numeric and not is_y_numeric:
         st.write("Displaying **Box Plot**.")
-        sns.boxplot(data=filtered_df, x=y_var, y=x_var, ax=ax_bivar)
+        sns.boxplot(data=filtered_df, x=y_var, y=x_var, ax=ax_bivar, palette="Blues")
         ax_bivar.set_title(f"{x_var} distribution across {y_var}")
         ax_bivar.tick_params(axis='x', rotation=45)
 

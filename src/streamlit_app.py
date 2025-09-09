@@ -263,10 +263,10 @@ with col1:
     if st.button("📊 Explore the Data Dashboard", use_container_width=True):
         # The st.switch_page function requires Streamlit 1.33.0 or newer.
         # The path below must EXACTLY match a file in your 'pages' directory.
-        st.switch_page("pages/1_📊_EDA_Dashboard.py")
+        st.switch_page("pages/EDA.py")
 with col2:
     if st.button("⚙️ Get a Price Prediction", use_container_width=True):
         # The st.switch_page function requires Streamlit 1.33.0 or newer.
         # The path below must EXACTLY match a file in your 'pages' directory.
-        st.switch_page("pages/2_🚀_Price_Predictor.py")
+        st.switch_page("pages/Prediction.py")
 

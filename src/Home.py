@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import os
 
 # --- Page Configuration ---
 st.set_page_config(
@@ -27,19 +28,27 @@ st.markdown("""
         color: #fafafa !important; /* Off-white text */
     }
 
-    /* Gradient Header */
-    .main-header h1 {
+    /* New Header Style */
+    .main-header-container {
         background: linear-gradient(90deg, #0d3b66, #17a2b8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        padding: 2rem 1rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .main-header-container h1 {
+        color: #ffffff !important;
         font-weight: 900;
         text-align: center;
-        text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        margin: 0;
+        text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
     }
-    .main-header h4 {
+    .main-header-container h4 {
         text-align: center;
-        color: #5a7d9a !important;
+        color: #e0f2f6 !important; /* Lighter color for subtitle */
         font-weight: 500;
+        margin-top: 0.5rem;
+        margin-bottom: 0;
     }
 
     /* Card Containers */
@@ -93,9 +102,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Sidebar Title ---
-st.sidebar.title("Navigation")
-
 # --- Load Data ---
 @st.cache_data
 def load_data(data_path):
@@ -107,9 +113,12 @@ def load_data(data_path):
 df = load_data("src/cars24_cleaned.csv")
 
 # --- Header ---
-st.markdown("<div class='main-header'><h1>🚗 Second-Hand Car Price Prediction</h1></div>", unsafe_allow_html=True)
-st.markdown("<div class='main-header'><h4>Bringing Transparency to the Used Car Market with Machine Learning</h4></div>", unsafe_allow_html=True)
-st.write("---")
+st.markdown("""
+<div class='main-header-container'>
+    <h1>🚗 Second-Hand Car Price Prediction</h1>
+    <h4>Bringing Transparency to the Used Car Market with Machine Learning</h4>
+</div>
+""", unsafe_allow_html=True)
 
 # --- Objective & Business Context ---
 st.markdown('<div class="content-card">', unsafe_allow_html=True)
@@ -213,11 +222,26 @@ st.markdown('</div>', unsafe_allow_html=True)
 # --- New Section: Call to Action Buttons ---
 st.markdown("---")
 st.subheader("🚀 Take the Next Step")
+
+# Diagnostic to help user verify file paths
+try:
+    pages = os.listdir("pages")
+    with st.expander("Verify Page Paths (for debugging)"):
+        st.write("For the navigation buttons to work, the file paths in the code must be correct. Here are the files found in your `pages` directory:")
+        st.code(pages)
+except FileNotFoundError:
+    st.error("Could not find the 'pages' directory. Please ensure your page files are in a folder named 'pages' at the same level as this app.py file.")
+
+
 col1, col2 = st.columns(2)
 with col1:
     if st.button("📊 Explore the Data Dashboard", use_container_width=True):
-        st.switch_page("src/pages/EDA.py")
+        # The st.switch_page function requires Streamlit 1.33.0 or newer.
+        # The path below must EXACTLY match a file in your 'pages' directory.
+        st.switch_page("pages/EDA.py")
 with col2:
     if st.button("⚙️ Get a Price Prediction", use_container_width=True):
-        st.switch_page("src/pages/Prediction.py")
+        # The st.switch_page function requires Streamlit 1.33.0 or newer.
+        # The path below must EXACTLY match a file in your 'pages' directory.
+        st.switch_page("pages/Prediction.py")
 

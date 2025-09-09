@@ -5,7 +5,6 @@ import numpy as np
 import shap
 
 # --- 1. Caching and Resource Loading ---
-# Cache the model and explainer for performance
 @st.cache_resource
 def load_model_and_explainer(model_path):
     """Loads the model pipeline and creates a SHAP explainer."""
@@ -21,7 +20,6 @@ def load_model_and_explainer(model_path):
     except FileNotFoundError:
         return None, None, None
 
-# Cache the data for performance
 @st.cache_data
 def load_data(data_path):
     """Loads the cleaned dataset."""
@@ -40,7 +38,6 @@ st.set_page_config(page_title="Car Price Predictor", page_icon="🚗")
 st.title('🚗 Car Price Prediction App')
 st.markdown("Enter car details to estimate its price and understand the prediction.")
 
-# Check if resources were loaded successfully
 if pipeline is None or df is None:
     st.error("Error: A required file was not found. Please ensure 'src/car_price_predictor.pkl' and 'src/cars24_cleaned.csv' exist.")
     st.stop()
@@ -79,8 +76,8 @@ if st.button('**Predict Price**', use_container_width=True):
         'Car Age': [car_age]
     })
     
-    # --- Make Prediction ---
-    # Convert prediction back from log scale to the original price scale
+    # --- Make Prediction (Log Transformation Removed) ---
+    # This line now directly predicts the price without needing an inverse transform.
     predicted_price = pipeline.predict(input_data)[0]
     
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
@@ -94,7 +91,6 @@ if st.button('**Predict Price**', use_container_width=True):
     
     input_transformed = preprocessor.transform(input_data)
 
-    # --- CODE CHANGE IS HERE ---
     # This block handles both old and new scikit-learn versions
     try:
         # Try the new method first
@@ -113,10 +109,11 @@ if st.button('**Predict Price**', use_container_width=True):
     
     shap_values = explainer.shap_values(input_transformed)
     input_transformed_df = pd.DataFrame(input_transformed, columns=feature_names)
- # --- CORRECTED FORCE PLOT CALL ---
+    
+    # --- CORRECTED FORCE PLOT CALL ---
     force_plot = shap.force_plot(
         explainer.expected_value,
-        shap_values[0, :],           # The SHAP values for the first (and only) prediction
+        shap_values[0, :],           # The SHAP values for the first prediction
         input_transformed_df.iloc[0],# The FEATURE VALUES for the first prediction
         matplotlib=False
     )
@@ -124,4 +121,3 @@ if st.button('**Predict Price**', use_container_width=True):
     # Display inside Streamlit
     shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
     st.components.v1.html(shap_html, height=200, scrolling=True)
-

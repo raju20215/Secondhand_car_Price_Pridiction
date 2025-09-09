@@ -61,7 +61,7 @@ with col2:
     ownership = st.selectbox('**Ownership**', ownership_options)
     year = st.number_input('**Manufacturing Year**', 2000, 2024, 2018)
     km_driven = st.number_input('**Kilometers Driven**', 0, 500000, 50000, 1000)
-# --- 3. Prediction Logic & Interpretation (REVISED) ---
+# --- 3. Prediction Logic & Interpretation (Final Workaround) ---
 if st.button('**Predict Price**', use_container_width=True):
     car_age = 2025 - year
     
@@ -76,7 +76,7 @@ if st.button('**Predict Price**', use_container_width=True):
     })
     
     # --- Make Prediction ---
-    # Assuming your model was NOT trained on log-transformed price
+    # Assuming model was NOT trained on log-transformed price
     predicted_price = pipeline.predict(input_data)[0]
     
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
@@ -89,29 +89,36 @@ if st.button('**Predict Price**', use_container_width=True):
     
     # --- Preprocessing and Feature Name Generation ---
     input_transformed = preprocessor.transform(input_data)
-
+    
+    # --- ULTRA-COMPATIBLE FEATURE NAME FALLBACK ---
+    # This block manually reconstructs feature names for very old scikit-learn versions
     try:
-        # Try the modern method first
+        # Tries the modern method first
         feature_names = preprocessor.get_feature_names_out()
-    except AttributeError:
-        # **BULLETPROOF FALLBACK**
-        st.warning("Using fallback for feature names due to scikit-learn version.")
+    except (AttributeError, TypeError):
+        st.warning("Using manual fallback for feature names due to old scikit-learn version.")
         
-        # Get numerical feature names directly from the transformer
-        num_features = preprocessor.named_transformers_['num'].get_feature_names_out()
+        # 1. Get numerical feature names
+        num_features = list(preprocessor.named_transformers_['num'].feature_names_in_)
         
-        # Get categorical feature names using the OLDER, more compatible method
+        # 2. Manually build categorical feature names
         ohe_transformer = preprocessor.named_transformers_['cat']
-        cat_features_original = ohe_transformer.feature_names_in_
-        cat_features = ohe_transformer.get_feature_names(cat_features_original)
+        cat_features_original = list(ohe_transformer.feature_names_in_)
+        cat_features_generated = []
         
-        # Combine the feature names
-        feature_names = np.concatenate([num_features, cat_features])
+        # 'categories_' is an attribute in old OneHotEncoders
+        for i, categories in enumerate(ohe_transformer.categories_):
+            original_feature_name = cat_features_original[i]
+            for category in categories:
+                cat_features_generated.append(f"{original_feature_name}_{category}")
+        
+        # 3. Combine all feature names in the correct order
+        feature_names = num_features + cat_features_generated
 
     # --- SHAP Plot Generation ---
     shap_values = explainer.shap_values(input_transformed)
     
-    # Ensure transformed data is a dense array for DataFrame creation
+    # Ensure transformed data is a dense array
     if hasattr(input_transformed, "toarray"):
         input_transformed = input_transformed.toarray()
         

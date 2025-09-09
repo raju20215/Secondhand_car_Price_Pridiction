@@ -172,7 +172,6 @@ with tab1:
         index=list(filtered_df.columns).index('Price(in Lakhs)')
     )
 
-    # Use a container to hold the plots and prevent flickering
     plot_container = st.container()
     with plot_container:
         if pd.api.types.is_numeric_dtype(filtered_df[feature_to_analyze]):
@@ -180,26 +179,26 @@ with tab1:
             col1, col2 = st.columns(2)
             with col1:
                 st.write("#### Histogram")
-                fig, ax = plt.subplots(figsize=(7, 5)) 
+                fig, ax = plt.subplots() 
                 sns.histplot(filtered_df, x=feature_to_analyze, kde=True, ax=ax, color="#17a2b8")
                 ax.set_title(f"Distribution of {feature_to_analyze}")
                 fig.tight_layout()
-                st.pyplot(fig)
+                st.pyplot(fig, use_container_width=True)
 
             with col2:
                 st.write("#### Box Plot")
-                fig, ax = plt.subplots(figsize=(7, 5)) 
+                fig, ax = plt.subplots()
                 sns.boxplot(x=filtered_df[feature_to_analyze], ax=ax, color="#17a2b8")
                 ax.set_title(f"Box Plot of {feature_to_analyze}")
                 fig.tight_layout()
-                st.pyplot(fig)
+                st.pyplot(fig, use_container_width=True)
 
         else:
             st.subheader(f"Analysis of '{feature_to_analyze}' (Categorical)")
             col1, col2 = st.columns(2)
             with col1:
                 st.write("#### Count Plot")
-                fig, ax = plt.subplots(figsize=(7, 5))
+                fig, ax = plt.subplots()
                 sns.countplot(
                     y=filtered_df[feature_to_analyze],
                     ax=ax,
@@ -208,16 +207,16 @@ with tab1:
                 )
                 ax.set_title(f"Count of each category in {feature_to_analyze}")
                 fig.tight_layout()
-                st.pyplot(fig)
+                st.pyplot(fig, use_container_width=True)
 
             with col2:
                 st.write("#### Pie Chart")
                 value_counts = filtered_df[feature_to_analyze].value_counts()
-                fig, ax = plt.subplots(figsize=(7, 5))
+                fig, ax = plt.subplots()
                 ax.pie(value_counts, labels=value_counts.index, autopct='%1.1f%%', startangle=90, wedgeprops=dict(width=0.4))
                 ax.axis('equal')
                 ax.set_title(f"Proportion of each category in {feature_to_analyze}")
-                st.pyplot(fig)
+                st.pyplot(fig, use_container_width=True)
 
 with tab2:
     st.header("Analyze Relationships Between Two Variables")
@@ -231,14 +230,13 @@ with tab2:
         y_var = st.selectbox("Select Y-axis Variable", options=filtered_df.columns,
                              index=list(filtered_df.columns).index('Price(in Lakhs)'), key="y_var")
 
-    # Use a container to hold the plots and prevent flickering
     plot_container_2 = st.container()
     with plot_container_2:
         is_x_numeric = pd.api.types.is_numeric_dtype(filtered_df[x_var])
         is_y_numeric = pd.api.types.is_numeric_dtype(filtered_df[y_var])
 
         st.subheader(f"Relationship between '{x_var}' and '{y_var}'")
-        fig_bivar, ax_bivar = plt.subplots(figsize=(8, 6))
+        fig_bivar, ax_bivar = plt.subplots()
 
         if is_x_numeric and is_y_numeric:
             st.write("Displaying **Scatter Plot**.")
@@ -265,5 +263,5 @@ with tab2:
             ax_bivar.set_title(f"Heatmap of {x_var} vs. {y_var}")
         
         fig_bivar.tight_layout()
-        st.pyplot(fig_bivar)
+        st.pyplot(fig_bivar, use_container_width=True)
 

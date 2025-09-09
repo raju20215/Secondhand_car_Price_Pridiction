@@ -12,31 +12,23 @@ st.set_page_config(
     layout="wide"
 )
 
-# --- 2. Data Loading and Processing ---
+# --- 2. Data Loading and Processing (Revised) ---
 @st.cache_data
-def load_and_clean_data(file_path):
+def load_cleaned_data(file_path):
     """
-    Loads data, performs cleaning, feature engineering, and sets the
-    correct data type for the 'Ownership' column.
+    Loads the pre-cleaned dataset and ensures correct data types.
     """
     df = pd.read_csv(file_path)
     
-    # Clean Price Column
-    df['Price(in Lakhs)'] = pd.to_numeric(df['Price(in Lakhs)'], errors='coerce')
-    df.dropna(subset=['Price(in Lakhs)'], inplace=True)
-    
-    # Feature Engineering
-    df['Brand'] = df['Car Model'].apply(lambda x: x.split(' ')[0])
-    df['Car Age'] = 2025 - df['Year']
-    
-    # Clean Ownership to be a number, then explicitly set it as a category
-    df['Ownership'] = df['Ownership'].str.extract(r'(\d+)').astype(int)
-    df['Ownership'] = df['Ownership'].astype('category')
+    # Ensure 'Ownership' is treated as a categorical feature for plotting,
+    # even though it's represented by numbers in the cleaned file.
+    if 'Ownership' in df.columns:
+        df['Ownership'] = df['Ownership'].astype('category')
     
     return df
 
-# Load the data using the corrected function
-df = load_and_clean_data('src/cars24_cleaned.csv') # Ensure this path is correct
+# **FIX:** Load your pre-cleaned CSV file
+df = load_cleaned_data('cars24_cleaned.csv') 
 
 # --- 3. Dashboard Title ---
 st.title("🔎 Exploratory Data Analysis Dashboard")
@@ -44,10 +36,10 @@ st.markdown("Analyze single variables (Univariate) and relationships between two
 
 # --- Sidebar Filters ---
 st.sidebar.header("Data Filters")
-selected_brands = st.sidebar.multiselect(
+selected_brands = st.sidebar.multiselet(
     'Filter by Car Brand',
     options=sorted(df['Brand'].unique()),
-    default=sorted(df['Brand'].unique())[:5] # Default to first 5 brands for performance
+    default=sorted(df['Brand'].unique())[:5]
 )
 filtered_df = df[df['Brand'].isin(selected_brands)]
 
@@ -61,9 +53,8 @@ feature_to_analyze = st.selectbox(
     index=list(filtered_df.columns).index('Price(in Lakhs)')
 )
 
-# Check if the selected feature is numeric or categorical
+# This logic will now correctly handle the data from your cleaned file
 if pd.api.types.is_numeric_dtype(filtered_df[feature_to_analyze]):
-    # --- Analysis for NUMERIC feature ---
     st.subheader(f"Analysis of '{feature_to_analyze}' (Numeric)")
     
     col1, col2 = st.columns(2)
@@ -82,7 +73,6 @@ if pd.api.types.is_numeric_dtype(filtered_df[feature_to_analyze]):
         st.pyplot(fig)
 
 else:
-    # --- Analysis for CATEGORICAL feature ---
     st.subheader(f"Analysis of '{feature_to_analyze}' (Categorical)")
     
     col1, col2 = st.columns(2)
@@ -119,7 +109,6 @@ is_y_numeric = pd.api.types.is_numeric_dtype(filtered_df[y_var])
 
 st.subheader(f"Relationship between '{x_var}' and '{y_var}'")
 
-# --- Generate the appropriate plot ---
 fig_bivar, ax_bivar = plt.subplots(figsize=(8, 6))
 
 if is_x_numeric and is_y_numeric:

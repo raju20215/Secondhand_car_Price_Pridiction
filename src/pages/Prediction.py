@@ -10,28 +10,36 @@ st.set_page_config(page_title="Car Price Predictor", page_icon="🚀", layout="w
 # --- Custom CSS for UI ---
 st.markdown("""
     <style>
-        /* Global text color fix */
-.stApp {
+        .stApp {
     background-color: #f8f9fa;
     font-family: 'Segoe UI', sans-serif;
-    color: #2c3e50 !important; /* Force dark text */
+    color: #2c3e50 !important;
 }
 
-/* Titles */
+/* Titles and labels */
 h1, h2, h3, h4, h5, h6, p, label, div, span {
     color: #2c3e50 !important;
 }
 
-/* Prediction Button */
+/* Dropdowns & Inputs */
+.stSelectbox, .stNumberInput, .stTextInput, .stRadio, .stMultiSelect {
+    color: #2c3e50 !important;  /* Text inside */
+}
+.stSelectbox div, .stNumberInput div, .stTextInput input {
+    color: #2c3e50 !important;  /* Ensure options/input text are visible */
+    background-color: #ffffff !important; /* White background */
+}
+
+/* Predict Button (Green) */
 button[kind="primary"] {
-    background: linear-gradient(90deg, #ff7e5f, #feb47b) !important;
+    background: linear-gradient(90deg, #28a745, #218838) !important; /* Green */
     border-radius: 8px !important;
     color: white !important;
     font-weight: bold !important;
     border: none !important;
 }
 button[kind="primary"]:hover {
-    background: linear-gradient(90deg, #e66a50, #fd9d65) !important;
+    background: linear-gradient(90deg, #218838, #1e7e34) !important;
 }
 
 /* Metrics Styling */
@@ -41,7 +49,7 @@ div[data-testid="stMetric"] {
     border-radius: 12px;
     box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
     text-align: center;
-    color: #2c3e50 !important; /* Text visible */
+    color: #2c3e50 !important;
 }
 
 /* Sidebar */

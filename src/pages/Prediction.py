@@ -66,7 +66,7 @@ st.markdown("""
 
     /* Predict Button Styling */
     .stButton > button {
-        background: linear-gradient(90deg, #007bff, #0056b3) !important; /* Blue gradient */
+        background: linear-gradient(90deg, #28a745, #218838) !important; /* Green gradient */
         border-radius: 8px !important;
         color: white !important;
         font-weight: bold !important;
@@ -77,7 +77,7 @@ st.markdown("""
     }
     .stButton > button:hover {
         transform: scale(1.02);
-        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); /* Matching blue shadow */
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); /* Matching green shadow */
     }
 
     /* Prediction Result Metric */

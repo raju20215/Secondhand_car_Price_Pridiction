@@ -64,21 +64,25 @@ st.markdown("""
         color: #0d3b66 !important;
     }
 
-    /* Predict Button Styling */
+        /* Predict Button Styling */
     .stButton > button {
-        background: linear-gradient(90deg, #28a745, #218838) !important; /* Green gradient */
-        border-radius: 8px !important;
-        color: white !important;
-        font-weight: bold !important;
+        background: linear-gradient(90deg, #4CAF50, #2E7D32) !important; /* Bright green gradient */
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
         border: none !important;
         height: 3em !important;
         width: 100% !important;
-        transition: 0.3s ease-in-out;
+        cursor: pointer !important;
+        transition: all 0.3s ease-in-out;
     }
+    
     .stButton > button:hover {
-        transform: scale(1.02);
-        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); /* Matching green shadow */
+        background: linear-gradient(90deg, #66BB6A, #388E3C) !important;
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(56, 142, 60, 0.4);
     }
+
 
     /* Prediction Result Metric */
     div[data-testid="stMetric"] {

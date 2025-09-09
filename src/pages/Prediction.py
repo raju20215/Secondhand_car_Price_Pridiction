@@ -112,7 +112,7 @@ if st.button('**Predict Price**', use_container_width=True):
                 feature_names.extend(columns)
     
     shap_values = explainer.shap_values(input_transformed)
-    
+    input_transformed_df = pd.DataFrame(input_transformed, columns=feature_names)
  # --- CORRECTED FORCE PLOT CALL ---
     force_plot = shap.force_plot(
         explainer.expected_value,

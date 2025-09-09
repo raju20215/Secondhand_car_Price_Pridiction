@@ -86,21 +86,24 @@ if st.button('**Predict Price**', use_container_width=True):
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
     st.markdown("---")
 
-    # --- Generate and Display SHAP Force Plot ---
-    st.header("How the Model Made This Prediction")
-    st.write("The plot below shows which features pushed the price higher (red) or lower (blue) from the baseline.")
-    
-    input_transformed = preprocessor.transform(input_data)
-    feature_names = preprocessor.get_feature_names_out()
-    shap_values = explainer.shap_values(input_transformed)
-    
-    # Generate the force plot
-    force_plot = shap.force_plot(
-        explainer.expected_value, 
-        shap_values[0,:], 
-        feature_names, 
-        matplotlib=False
-    )
-    
-    # Display the plot using st.components.v1.html
-    st.components.v1.html(force_plot.html(), height=160, scrolling=True)
+import streamlit.components.v1 as components
+
+# --- Generate SHAP Values ---
+input_transformed = preprocessor.transform(input_data)
+feature_names = preprocessor.get_feature_names_out()
+shap_values = explainer.shap_values(input_transformed)
+
+# --- Force Plot ---
+force_plot = shap.force_plot(
+    explainer.expected_value,
+    shap_values[0, :],
+    feature_names,
+    matplotlib=False,
+    show=False
+)
+
+# Save SHAP force plot as HTML
+shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
+
+# Display inside Streamlit
+components.html(shap_html, height=300)

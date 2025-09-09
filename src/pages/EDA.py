@@ -32,7 +32,7 @@ df = load_cleaned_data('src/cars24_cleaned.csv')
 
 # --- 3. Dashboard Title ---
 st.title("🔎 Exploratory Data Analysis Dashboard")
-st.markdown("Analyze single variables (Univariate) and relationships between two variables (Bivariate).")
+st.markdown("Analyze single variables  and relationships between two variables .")
 
 # --- Sidebar Filters ---
 st.sidebar.header("Data Filters")
@@ -44,7 +44,7 @@ selected_brands = st.sidebar.multiselect(
 filtered_df = df[df['Brand'].isin(selected_brands)]
 
 # --- 4. Univariate Analysis Section ---
-st.header("🔬 Univariate Analysis")
+st.header("🔬 Analyze single variables")
 st.markdown("Explore the distribution and composition of individual features.")
 
 feature_to_analyze = st.selectbox(
@@ -95,7 +95,7 @@ else:
 st.markdown("---")
 
 # --- 5. Bivariate Analysis Section ---
-st.header("🔄 Bivariate Analysis")
+st.header("🔄 Relationships between two variables")
 st.markdown("Explore the relationship between two different features.")
 
 col1, col2 = st.columns(2)

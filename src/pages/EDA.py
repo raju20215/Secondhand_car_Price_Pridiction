@@ -101,7 +101,7 @@ all_brands = sorted(df['Brand'].unique())
 # Set a more reasonable default, e.g., top 5 by count
 top_brands_default = df['Brand'].value_counts().nlargest(5).index.tolist()
 
-selected_brands = st.sidebar.multiselect(
+selected_brands = st.sidebar.multoselect(
     'Filter by Car Brand',
     options=all_brands,
     default=top_brands_default
@@ -145,16 +145,18 @@ with tab1:
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Histogram")
-            fig, ax = plt.subplots()
+            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
             sns.histplot(filtered_df, x=feature_to_analyze, kde=True, ax=ax, color="#17a2b8")
             ax.set_title(f"Distribution of {feature_to_analyze}")
+            fig.tight_layout()
             st.pyplot(fig)
 
         with col2:
             st.write("#### Box Plot")
-            fig, ax = plt.subplots()
+            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
             sns.boxplot(x=filtered_df[feature_to_analyze], ax=ax, color="#17a2b8")
             ax.set_title(f"Box Plot of {feature_to_analyze}")
+            fig.tight_layout()
             st.pyplot(fig)
 
     else:
@@ -162,7 +164,7 @@ with tab1:
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Count Plot")
-            fig, ax = plt.subplots()
+            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
             sns.countplot(
                 y=filtered_df[feature_to_analyze],
                 ax=ax,
@@ -170,12 +172,13 @@ with tab1:
                 palette='viridis'
             )
             ax.set_title(f"Count of each category in {feature_to_analyze}")
+            fig.tight_layout()
             st.pyplot(fig)
 
         with col2:
             st.write("#### Pie Chart")
             value_counts = filtered_df[feature_to_analyze].value_counts()
-            fig, ax = plt.subplots()
+            fig, ax = plt.subplots(figsize=(7, 5)) # Added figsize
             ax.pie(value_counts, labels=value_counts.index, autopct='%1.1f%%', startangle=90)
             ax.axis('equal')
             ax.set_title(f"Proportion of each category in {feature_to_analyze}")
@@ -223,5 +226,7 @@ with tab2:
         crosstab = pd.crosstab(filtered_df[x_var], filtered_df[y_var])
         sns.heatmap(crosstab, annot=True, fmt='d', cmap='YlGnBu', ax=ax_bivar)
         ax_bivar.set_title(f"Heatmap of {x_var} vs. {y_var}")
-
+    
+    fig_bivar.tight_layout()
     st.pyplot(fig_bivar)
+

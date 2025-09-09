@@ -15,11 +15,18 @@ st.markdown("""
         .stApp {
             background-color: #f8f9fa;
             font-family: 'Segoe UI', sans-serif;
+            color: #2c3e50; /* default text color */
         }
 
         /* Titles */
-        h1, h2, h3 {
-            color: #2c3e50;
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50 !important;
+        }
+
+        /* Paragraphs and labels */
+        p, div, span, label {
+            color: #2c3e50 !important;
+            font-size: 16px;
         }
 
         /* Metrics cards */
@@ -29,13 +36,14 @@ st.markdown("""
             border-radius: 12px;
             box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
             text-align: center;
+            color: #2c3e50 !important;
         }
 
         /* Sidebar */
         section[data-testid="stSidebar"] {
             background-color: #2c3e50 !important;
         }
-        section[data-testid="stSidebar"] .css-1v0mbdj, .css-qbe2hs {
+        section[data-testid="stSidebar"] * {
             color: white !important;
         }
 
@@ -43,10 +51,10 @@ st.markdown("""
         .streamlit-expanderHeader {
             font-weight: bold;
             font-size: 16px;
+            color: #2c3e50 !important;
         }
     </style>
 """, unsafe_allow_html=True)
-
 # --- Caching and Data Loading ---
 @st.cache_data
 def load_data(data_path):

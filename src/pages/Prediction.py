@@ -10,49 +10,47 @@ st.set_page_config(page_title="Car Price Predictor", page_icon="🚀", layout="w
 # --- Custom CSS for UI ---
 st.markdown("""
     <style>
-        /* Background */
-        .stApp {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', sans-serif;
-        }
+        /* Global text color fix */
+.stApp {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', sans-serif;
+    color: #2c3e50 !important; /* Force dark text */
+}
 
-        /* Titles */
-        h1, h2, h3 {
-            color: #2c3e50;
-        }
+/* Titles */
+h1, h2, h3, h4, h5, h6, p, label, div, span {
+    color: #2c3e50 !important;
+}
 
-        /* Form styling */
-        .stForm {
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0px 3px 15px rgba(0,0,0,0.08);
-        }
+/* Prediction Button */
+button[kind="primary"] {
+    background: linear-gradient(90deg, #ff7e5f, #feb47b) !important;
+    border-radius: 8px !important;
+    color: white !important;
+    font-weight: bold !important;
+    border: none !important;
+}
+button[kind="primary"]:hover {
+    background: linear-gradient(90deg, #e66a50, #fd9d65) !important;
+}
 
-        /* Metrics styling */
-        div[data-testid="stMetric"] {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
-            text-align: center;
-        }
+/* Metrics Styling */
+div[data-testid="stMetric"] {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    color: #2c3e50 !important; /* Text visible */
+}
 
-        /* Button */
-        button[kind="primary"] {
-            background: linear-gradient(90deg, #ff7e5f, #feb47b);
-            border-radius: 8px !important;
-            color: white !important;
-            font-weight: bold !important;
-        }
-
-        /* Sidebar */
-        section[data-testid="stSidebar"] {
-            background-color: #2c3e50 !important;
-        }
-        section[data-testid="stSidebar"] .css-1v0mbdj, .css-qbe2hs {
-            color: white !important;
-        }
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #2c3e50 !important;
+}
+section[data-testid="stSidebar"] * {
+    color: white !important;
+}
     </style>
 """, unsafe_allow_html=True)
 

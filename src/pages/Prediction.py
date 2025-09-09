@@ -1,45 +1,62 @@
-# File: app.py
 import streamlit as st
 import pickle
 import pandas as pd
+import numpy as np
+import shap
 
-# Load the model from the file
-try:
-    with open('src/car_price_predictor.pkl', 'rb') as file:
-        model = pickle.load(file)
-except FileNotFoundError:
-    st.error("Error: Model file 'car_price_predictor.pkl' not found. Please run the updated training script first.")
-    st.stop()
-try:
-    df = pd.read_csv(r'src/cars24_cleaned.csv')
-except FileNotFoundError:
-    st.error("Error: file 'cars24_cleaned.csv' not found. ")
+# --- 1. Caching and Resource Loading ---
+# Cache the model and explainer for performance
+@st.cache_resource
+def load_model_and_explainer(model_path):
+    """Loads the model pipeline and creates a SHAP explainer."""
+    try:
+        with open(model_path, 'rb') as file:
+            pipeline = pickle.load(file)
+        
+        preprocessor = pipeline.named_steps['preprocessor']
+        model = pipeline.named_steps['regressor']
+        explainer = shap.TreeExplainer(model)
+        
+        return pipeline, preprocessor, explainer
+    except FileNotFoundError:
+        return None, None, None
+
+# Cache the data for performance
+@st.cache_data
+def load_data(data_path):
+    """Loads the cleaned dataset."""
+    try:
+        df = pd.read_csv(data_path)
+        return df
+    except FileNotFoundError:
+        return None
+
+# Load all resources
+pipeline, preprocessor, explainer = load_model_and_explainer('src/car_price_predictor.pkl')
+df = load_data(r'src/cars24_cleaned.csv')
+
+# --- 2. App UI ---
+st.set_page_config(page_title="Car Price Predictor", page_icon="🚗")
+st.title('🚗 Car Price Prediction App')
+st.markdown("Enter car details to estimate its price and understand the prediction.")
+
+# Check if resources were loaded successfully
+if pipeline is None or df is None:
+    st.error("Error: A required file was not found. Please ensure 'src/car_price_predictor.pkl' and 'src/cars24_cleaned.csv' exist.")
     st.stop()
 
-    
 # --- Data for Dropdowns ---
-# This dictionary maps brands to their models for the chained dropdown.
-# In a real-world app, you might generate this from your dataset automatically.
 brand_to_model_map = df.groupby("Brand")["Model_Only"].unique().apply(list).to_dict()
 fuel_types = ['Diesel', 'Petrol', 'Electric', 'CNG', 'Hybrid']
 transmission_types = ['Manual', 'Auto']
-ownership_options = [1, 2, 3, 4,5,6,7,8,9,10]
+ownership_options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-# --- App UI ---
-st.set_page_config(page_title="Car Price Predictor", page_icon="🚗")
-st.title('🚗 Car Price Prediction App')
-st.markdown("Enter car details to estimate its price.")
-
-# --- Create Chained Dropdowns ---
+# --- Input Widgets ---
 col1, col2 = st.columns(2)
 with col1:
-    # Dropdown for Brand
     selected_brand = st.selectbox('**Brand**', list(brand_to_model_map.keys()))
-    
-    # Dependent Dropdown for Model
     available_models = brand_to_model_map.get(selected_brand, [])
     selected_model = st.selectbox('**Model**', available_models)
-    
     transmission = st.selectbox('**Transmission Type**', transmission_types)
     fuel = st.selectbox('**Fuel Type**', fuel_types)
     
@@ -48,23 +65,44 @@ with col2:
     year = st.number_input('**Manufacturing Year**', 2000, 2024, 2018)
     km_driven = st.number_input('**Kilometers Driven**', 0, 500000, 50000, 1000)
 
-# --- Prediction Logic ---
+# --- 3. Prediction Logic & Interpretation ---
 if st.button('**Predict Price**', use_container_width=True):
     car_age = 2025 - year
     
-    # Create a DataFrame with all required features in the correct order
     input_data = pd.DataFrame({
         'KM Driven': [km_driven],
         'Fuel Type': [fuel],
         'Transmission Type': [transmission],
         'Ownership': [ownership],
         'Brand': [selected_brand],
-        'Model_Only': [selected_model], # Add the selected model
+        'Model_Only': [selected_model],
         'Car Age': [car_age]
     })
     
-    # Make prediction
-    prediction = model.predict(input_data)
-    predicted_price = prediction[0]
-    st.dataframe(input_data)
+    # --- Make Prediction ---
+    # The pipeline handles both preprocessing and prediction
+    log_prediction = pipeline.predict(input_data)
+    # Convert prediction back from log scale to the original price scale
+    predicted_price = np.expm1(log_prediction)[0]
+    
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
+    st.markdown("---")
+
+    # --- Generate and Display SHAP Force Plot ---
+    st.header("How the Model Made This Prediction")
+    st.write("The plot below shows which features pushed the price higher (red) or lower (blue) from the baseline.")
+    
+    input_transformed = preprocessor.transform(input_data)
+    feature_names = preprocessor.get_feature_names_out()
+    shap_values = explainer.shap_values(input_transformed)
+    
+    # Generate the force plot
+    force_plot = shap.force_plot(
+        explainer.expected_value, 
+        shap_values[0,:], 
+        feature_names, 
+        matplotlib=False
+    )
+    
+    # Display the plot using st.components.v1.html
+    st.components.v1.html(force_plot.html(), height=160, scrolling=True)

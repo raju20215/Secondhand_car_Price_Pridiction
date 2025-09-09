@@ -216,8 +216,8 @@ st.subheader("🚀 Take the Next Step")
 col1, col2 = st.columns(2)
 with col1:
     if st.button("📊 Explore the Data Dashboard", use_container_width=True):
-        st.switch_page("pages/1_📊_EDA_Dashboard.py")
+        st.switch_page("src/pages/EDA.py")
 with col2:
     if st.button("⚙️ Get a Price Prediction", use_container_width=True):
-        st.switch_page("pages/2_🚀_Price_Predictor.py")
+        st.switch_page("src/pages/Prediction.py")
 

@@ -61,8 +61,7 @@ with col2:
     ownership = st.selectbox('**Ownership**', ownership_options)
     year = st.number_input('**Manufacturing Year**', 2000, 2024, 2018)
     km_driven = st.number_input('**Kilometers Driven**', 0, 500000, 50000, 1000)
-
-# --- 3. Prediction Logic & Interpretation ---
+# --- 3. Prediction Logic & Interpretation (REVISED) ---
 if st.button('**Predict Price**', use_container_width=True):
     car_age = 2025 - year
     
@@ -76,8 +75,8 @@ if st.button('**Predict Price**', use_container_width=True):
         'Car Age': [car_age]
     })
     
-    # --- Make Prediction (Log Transformation Removed) ---
-    # This line now directly predicts the price without needing an inverse transform.
+    # --- Make Prediction ---
+    # Assuming your model was NOT trained on log-transformed price
     predicted_price = pipeline.predict(input_data)[0]
     
     st.success(f"**Predicted Price: ₹ {predicted_price:.2f} Lakhs**")
@@ -85,39 +84,47 @@ if st.button('**Predict Price**', use_container_width=True):
 
     # --- Generate and Display SHAP Plot ---
     st.header("How the Model Made This Prediction")
-    st.write("The plot below shows which features pushed the price higher (red) or lower (blue).")
 
     import streamlit.components.v1 as components
     
+    # --- Preprocessing and Debugging ---
     input_transformed = preprocessor.transform(input_data)
+    
+    # Convert to dense array if it's a sparse matrix (common in older sklearn)
+    if hasattr(input_transformed, "toarray"):
+        input_transformed = input_transformed.toarray()
 
-    # This block handles both old and new scikit-learn versions
+    # Get feature names with robust fallback
     try:
-        # Try the new method first
         feature_names = preprocessor.get_feature_names_out()
     except AttributeError:
-        # Fallback to the old method if the new one fails
         st.warning("Using fallback for feature names due to scikit-learn version.")
-        # For ColumnTransformer, we need to get names from each transformer inside it
-        feature_names = []
-        for name, trans, columns in preprocessor.transformers_:
-            if hasattr(trans, 'get_feature_names'):
-                names = trans.get_feature_names(columns)
-                feature_names.extend(names)
-            else:
-                feature_names.extend(columns)
-    
+        # Get feature names from each transformer within the ColumnTransformer
+        num_features = preprocessor.named_transformers_['num'].get_feature_names_out()
+        cat_features = preprocessor.named_transformers_['cat'].get_feature_names_out()
+        feature_names = np.concatenate([num_features, cat_features])
+
+    # --- Debugging Output ---
+    st.write("--- Debug Info ---")
+    st.write(f"Shape of transformed data: `{input_transformed.shape}`")
+    st.write(f"Number of feature names generated: `{len(feature_names)}`")
+    st.write("--------------------")
+
+    # Check for shape mismatch before creating DataFrame
+    if input_transformed.shape[1] != len(feature_names):
+        st.error(f"Shape mismatch: Transformed data has {input_transformed.shape[1]} columns, but we generated {len(feature_names)} feature names. Please check the scikit-learn version compatibility.")
+        st.stop()
+
+    # --- SHAP Plot Generation ---
     shap_values = explainer.shap_values(input_transformed)
     input_transformed_df = pd.DataFrame(input_transformed, columns=feature_names)
     
-    # --- CORRECTED FORCE PLOT CALL ---
     force_plot = shap.force_plot(
         explainer.expected_value,
-        shap_values[0, :],           # The SHAP values for the first prediction
-        input_transformed_df.iloc[0],# The FEATURE VALUES for the first prediction
+        shap_values[0, :],
+        input_transformed_df.iloc[0],
         matplotlib=False
     )
     
-    # Display inside Streamlit
     shap_html = f"<head>{shap.getjs()}</head><body>{force_plot.html()}</body>"
     st.components.v1.html(shap_html, height=200, scrolling=True)

@@ -240,9 +240,9 @@ This project demonstrates my expertise in:
 with col2:
     st.subheader("🔗 Connect with me:")
     st.markdown("""
-    - [💼 LinkedIn](https://www.linkedin.com/)  
-    - [🐙 GitHub](https://github.com/)  
-    - [🌐 Portfolio](https://www.google.com/)  
+    - [💼 LinkedIn](https://www.linkedin.com/in/palakonda-raju-uppu-234747372/)  
+    - [🐙 GitHub](https://github.com/raju20215)  
+    - [🌐 Portfolio](https://huggingface.co/spaces/upk0504/raju-portfolio)  
     """)
 st.markdown('</div>', unsafe_allow_html=True)
 

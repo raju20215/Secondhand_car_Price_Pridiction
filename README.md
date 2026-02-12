@@ -108,7 +108,7 @@ After rigorous hyperparameter tuning, the **XGBoost** model achieved the best pe
 
 1.  **Clone the Repository**
     ```bash
-    git clone https://github.com/yourusername/Car_Price_Prediction.git
+    git clone https://github.com/raju20215/Secondhand_car_Price_Pridiction.git
     cd Car_Price_Prediction
     ```
 
@@ -172,4 +172,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ### 👤 Author
 **Raju**
 *   [LinkedIn](https://linkedin.com/in/yourprofile)
-*   [GitHub](https://github.com/yourusername)
+*   [GitHub](https://github.com/raju20215)
